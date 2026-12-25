@@ -72,8 +72,8 @@ All calls go through the official [`sarvamai`](https://www.npmjs.com/package/sar
 ## Architecture
 
 The browser never talks to Sarvam. It calls five small API routes on the same Next.js app, and
-those routes hold the API key and call Sarvam. There is no database: a child's progress lives in
-their own browser.
+those routes hold the API key and call Sarvam. There is no user database: a child's progress
+lives in their own browser.
 
 ```mermaid
 flowchart LR
@@ -193,6 +193,7 @@ src/
 │   │   ├── text.ts           Mayura and transliteration
 │   │   └── tutor.ts          Sarvam-105B prompts and safety rules
 │   ├── server/http.ts        Input checks and one error format for all routes
+│   ├── server/usage.ts       Visitor and daily limits on Sarvam calls (unit-tested)
 │   ├── api.ts                Browser helpers for calling our own routes
 │   ├── scoring.ts            Pronunciation score (pure, unit-tested)
 │   ├── quiz.ts               Quiz round builder (pure, unit-tested)
@@ -213,14 +214,18 @@ src/
 - **One Sarvam boundary.** Everything under `lib/sarvam` is marked `server-only`, so the API
   key cannot be bundled into browser code by mistake. Model names live in one constant.
 - **Pay for a word once.** `/api/speak` is a cacheable `GET`, so a CDN serves the same audio to
-  every child after the first request. Translated lessons are cached on the device.
+  every child after the first request. Lesson translations are cached on the server and shared
+  by every child, then kept on the device too.
+- **A bill that cannot run away.** Every route counts its Sarvam calls against a limit per visitor
+  and a daily limit for the whole site, both set in `lib/server/usage.ts`.
 - **Scoring you can read.** Sarvam has no pronunciation-score API, so `scoring.ts` compares
   the transcript with the expected phrase using edit distance. The thresholds are deliberately
   generous: a recogniser is harder on young voices than a teacher would be.
-- **Safe for children by construction.** No accounts, no ads, no analytics, no database. Voice
+- **Safe for children by construction.** No accounts, no ads, no analytics, no user database. Voice
   clips are forwarded to Sarvam for transcription and never stored by Shiksha. Every prompt to
   the chat model carries the same child-safety rules, and Mitthu is told never to ask for
   personal details. The child's name stays on the device and is not sent to any API.
+  Rate limiting keeps only a hashed IP address, which expires within ten minutes.
 - **Built for small hands.** Large tap targets, a five-item bottom bar, emoji instead of menus,
   visible focus rings, `lang` attributes for screen readers, and reduced-motion support.
 
@@ -241,16 +246,22 @@ npm run dev                    # http://localhost:3000
 |---|---|
 | `npm run dev` | Start the development server |
 | `npm run build` | Production build |
-| `npm test` | Unit tests for scoring and the quiz builder |
+| `npm test` | Unit tests for scoring, quizzes, streaks and usage limits |
 | `npm run lint` | ESLint |
 
 ## Deploy in one click
 
 Press **Deploy with Vercel** at the top of this page, paste your `SARVAM_API_KEY` when asked,
-and the app is live. That single environment variable is the only configuration.
+and the app is live. That single environment variable is the only one required.
 
-> A deployed copy spends your Sarvam credits whenever anyone uses it. The routes limit input
-> sizes, but there is no per-visitor rate limit yet — keep an eye on your usage for a public link.
+A deployed copy spends your Sarvam credits whenever anyone uses it. Before sharing a public link:
+
+1. **Add Upstash Redis** from the Vercel Marketplace, connect it to the project and redeploy. It
+   sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which Shiksha uses to share its limits across
+   every server. Without Redis each server counts on its own, so the limits are only approximate.
+2. **Check the limits** at the top of [`src/lib/server/usage.ts`](src/lib/server/usage.ts) against
+   your Sarvam balance.
+3. **Keep a small balance** on the Sarvam account behind the public key. That is the only hard cap.
 
 ## API reference
 
@@ -262,7 +273,8 @@ and the app is live. That single environment variable is the only configuration.
 | `POST /api/story` | `{ theme, language, homeLanguage }` | `{ title, lines: [{ native, roman, meaning }] }` |
 | `POST /api/buddy` | `{ messages[], language, homeLanguage }` | `{ reply, meaning }` |
 
-Errors always come back as `{ "error": "a short, friendly sentence" }`.
+Errors always come back as `{ "error": "a short, friendly sentence" }`. A visitor or site over its
+limit gets a `429` with a `Retry-After` header. `/api/words` accepts only words from the lessons.
 
 ## What's next
 

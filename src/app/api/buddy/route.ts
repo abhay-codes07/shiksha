@@ -4,11 +4,13 @@ import { replyAsBuddy } from "@/lib/sarvam/tutor";
 import { fitForSpeech } from "@/lib/speakable";
 import type { BuddyMessage } from "@/types";
 
+/** One chat reply and its translation. */
+const SARVAM_CALLS = 2;
 const MAX_MESSAGES = 8;
 const MAX_MESSAGE_LENGTH = 500;
 
 /** POST /api/buddy { messages, language, homeLanguage } → { reply, meaning } */
-export const POST = route(async (request) => {
+export const POST = route(SARVAM_CALLS, async (request) => {
   const body = await request.json();
   const language = requireLanguage(body.language, "language");
   const homeLanguage = requireLanguage(body.homeLanguage, "homeLanguage");

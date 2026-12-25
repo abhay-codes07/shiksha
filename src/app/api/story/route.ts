@@ -3,11 +3,13 @@ import { explainLine, translateText } from "@/lib/sarvam/text";
 import { writeStory } from "@/lib/sarvam/tutor";
 import type { Story } from "@/types";
 
+/** One chat call, then a reading and a translation for each of five lines. */
+const SARVAM_CALLS = 11;
 const MAX_THEME_LENGTH = 120;
 const LINES_AT_ONCE = 3;
 
 /** POST /api/story { theme, language, homeLanguage } → Story */
-export const POST = route(async (request) => {
+export const POST = route(SARVAM_CALLS, async (request) => {
   const body = await request.json();
   const theme = requireText(body.theme, "theme", MAX_THEME_LENGTH);
   const language = requireLanguage(body.language, "language");

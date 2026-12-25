@@ -2,6 +2,7 @@ import { requireLanguage, requireText, route } from "@/lib/server/http";
 import { synthesizeSpeech } from "@/lib/sarvam/speech";
 import { MAX_SPOKEN_LENGTH } from "@/lib/speakable";
 
+const SARVAM_CALLS = 1;
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 /**
@@ -9,7 +10,7 @@ const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
  * The same text always sounds the same, so the audio is cached by the browser and the CDN:
  * a word is paid for once, however many children listen to it.
  */
-export const GET = route(async (request) => {
+export const GET = route(SARVAM_CALLS, async (request) => {
   const { searchParams } = new URL(request.url);
   const text = requireText(searchParams.get("text"), "text", MAX_SPOKEN_LENGTH);
   const language = requireLanguage(searchParams.get("language"), "language");

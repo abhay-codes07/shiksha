@@ -3,6 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { SarvamAIError } from "sarvamai";
 import { isLanguageCode, type LanguageCode } from "@/lib/languages";
 import { MissingApiKeyError } from "@/lib/sarvam/client";
+import { spendUsage, UsageLimitError } from "./usage";
 
 /** A problem with the request itself; its message is safe to show to the user. */
 export class BadRequestError extends Error {}
@@ -38,6 +39,12 @@ function toErrorResponse(error: unknown): Response {
   if (error instanceof BadRequestError) {
     return Response.json({ error: error.message }, { status: 400 });
   }
+  if (error instanceof UsageLimitError) {
+    return Response.json(
+      { error: error.message },
+      { status: 429, headers: { "Retry-After": String(error.retryAfterSeconds) } },
+    );
+  }
   if (error instanceof MissingApiKeyError) {
     return Response.json(
       { error: "Shiksha is not set up yet. Ask a grown-up to add the SARVAM_API_KEY." },
@@ -64,10 +71,14 @@ function toErrorResponse(error: unknown): Response {
   return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
 }
 
-/** Wraps a route handler so every route reports errors the same way. */
-export function route(handler: (request: Request) => Promise<Response>) {
+/**
+ * Wraps a route handler so every route is rate limited and reports errors the same way.
+ * `cost` is about how many Sarvam calls one request makes.
+ */
+export function route(cost: number, handler: (request: Request) => Promise<Response>) {
   return async (request: Request): Promise<Response> => {
     try {
+      await spendUsage(request.headers, cost);
       return await handler(request);
     } catch (error) {
       // Next.js uses thrown signals internally; those must pass through untouched.

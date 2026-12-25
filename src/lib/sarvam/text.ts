@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import type { LanguageCode } from "@/lib/languages";
 import type { TranslatedWord } from "@/types";
 import { getSarvam, MODELS } from "./client";
@@ -31,19 +32,27 @@ export async function romanize(text: string, language: LanguageCode): Promise<st
 }
 
 /**
- * Everything a card needs for one English phrase: the phrase in the language being
+ * Lesson words never change, so each is paid for once per language and then shared by every child.
+ * `use cache` would hide which Sarvam error happened in production; this passes it through.
+ * To fetch fresh translations, change the first part of the key.
+ */
+const translateOnce = unstable_cache(translateText, ["lesson-translate-1", MODELS.translate]);
+const romanizeOnce = unstable_cache(romanize, ["lesson-romanize-1"]);
+
+/**
+ * Everything a card needs for one English lesson word: the word in the language being
  * learnt, how to read it, and what it means in the child's home language.
  */
-export async function teachPhrase(
+export async function teachWord(
   english: string,
   learnLanguage: LanguageCode,
   homeLanguage: LanguageCode,
 ): Promise<TranslatedWord> {
   const [native, meaning] = await Promise.all([
-    translateText(english, "en-IN", learnLanguage),
-    translateText(english, "en-IN", homeLanguage),
+    translateOnce(english, "en-IN", learnLanguage),
+    translateOnce(english, "en-IN", homeLanguage),
   ]);
-  return { native, roman: await romanize(native, learnLanguage), meaning };
+  return { native, roman: await romanizeOnce(native, learnLanguage), meaning };
 }
 
 /** Explain a line that is already in the language being learnt. */
