@@ -1,36 +1,277 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+# शिक्षा · Shiksha
 
-First, run the development server:
+### Learn India's languages by speaking them.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+A voice-first playground where children learn an Indian language with word cards,
+pronunciation practice, fresh stories and a talking parrot called **Mitthu** —
+powered end to end by **[Sarvam AI](https://www.sarvam.ai)**.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fabhay-codes07%2Fshiksha&env=SARVAM_API_KEY&envDescription=Your%20Sarvam%20AI%20API%20key&envLink=https%3A%2F%2Fdashboard.sarvam.ai&project-name=shiksha&repository-name=shiksha)
+
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss&logoColor=white)
+![Sarvam AI](https://img.shields.io/badge/Sarvam_AI-Saaras_·_Bulbul_·_Mayura_·_105B-ff8a1f)
+
+</div>
+
+<p align="center">
+  <img src="docs/screenshots/onboarding.png" width="19%" alt="Onboarding with Mitthu the parrot" />
+  <img src="docs/screenshots/home.png" width="19%" alt="Home dashboard" />
+  <img src="docs/screenshots/word-card.png" width="19%" alt="A word card: see it, hear it, say it" />
+  <img src="docs/screenshots/quiz.png" width="19%" alt="Listening quiz" />
+  <img src="docs/screenshots/story.png" width="19%" alt="Story time" />
+</p>
+
+<p align="center"><sub>Screens captured with sample lesson content.</sub></p>
+
+---
+
+## Why Shiksha
+
+India speaks hundreds of languages, and a child often grows up between two or three of them:
+one at home, another at school, a third in the neighbourhood. Most language apps teach through
+English and through reading. Shiksha starts from the child's **own home language** and teaches
+through the **voice** — the way children actually pick up a language.
+
+A child picks the language they speak at home and the language they want to learn. From then on
+every word, story and conversation is in the new language, with the meaning always one glance
+away in the language they already know.
+
+## What a child can do
+
+| | Activity | What happens | Sarvam product |
+|---|---|---|---|
+| 🔤 | **Learn words** | 64 everyday words in 8 topics. See the picture, hear the word, say it back. | Mayura · Transliterate · Bulbul |
+| 🎤 | **Speak up** | Say a word aloud and earn up to three stars for how close you were. | Saaras |
+| 🎯 | **Listening quiz** | Hear a word and tap the right picture. | Bulbul |
+| 📖 | **Story time** | A brand-new five-line story every time, read aloud line by line. | Sarvam-105B · Mayura · Bulbul |
+| 🦜 | **Chat with Mitthu** | A spoken conversation with a parrot who only answers in the new language. Reply in that language for a bonus star. | Saaras · Sarvam-105B · Mayura · Bulbul |
+| ⭐ | **Stars, streaks, badges** | Gentle rewards that bring a child back the next day. | — |
+
+**11 languages, in any direction:** Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi,
+Gujarati, Punjabi, Odia and English. A Tamil-speaking child can learn Hindi; a Hindi-speaking
+child can learn Kannada. That is 110 language pairs from one small codebase, because **no lesson
+content is hard-coded per language** — Sarvam translates the curriculum on demand.
+
+## How Sarvam AI powers it
+
+| Sarvam product | Model | Used for | Code |
+|---|---|---|---|
+| Speech to text | `saaras:v4` | Hearing the child, and detecting which language they spoke | [`src/lib/sarvam/speech.ts`](src/lib/sarvam/speech.ts) |
+| Text to speech | `bulbul:v4-flash` | Mitthu's voice for every word, story line and reply | [`src/lib/sarvam/speech.ts`](src/lib/sarvam/speech.ts) |
+| Translation | `mayura:v1` | Turning the curriculum into the new language, and explaining it in the home language | [`src/lib/sarvam/text.ts`](src/lib/sarvam/text.ts) |
+| Transliteration | — | A Latin-letter reading aid under every word | [`src/lib/sarvam/text.ts`](src/lib/sarvam/text.ts) |
+| Chat completion | `sarvam-105b` | Writing stories and Mitthu's replies under child-safety rules | [`src/lib/sarvam/tutor.ts`](src/lib/sarvam/tutor.ts) |
+
+All calls go through the official [`sarvamai`](https://www.npmjs.com/package/sarvamai) SDK.
+
+## Architecture
+
+The browser never talks to Sarvam. It calls five small API routes on the same Next.js app, and
+those routes hold the API key and call Sarvam. There is no database: a child's progress lives in
+their own browser.
+
+```mermaid
+flowchart LR
+    subgraph Browser["🧒 Browser — React client components"]
+        UI["Screens<br/>Learn · Speak · Story · Buddy"]
+        Hooks["Hooks<br/>useSpeaker · useRecorder · useSayIt"]
+        Store[("localStorage<br/>profile · stars · lesson cache")]
+        UI --> Hooks
+        UI <--> Store
+    end
+
+    subgraph Server["▲ Next.js server — route handlers"]
+        Speak["GET /api/speak"]
+        Listen["POST /api/listen"]
+        Words["POST /api/words"]
+        Story["POST /api/story"]
+        Buddy["POST /api/buddy"]
+        Lib["lib/sarvam<br/>speech · text · tutor"]
+        Speak & Listen & Words & Story & Buddy --> Lib
+    end
+
+    subgraph Sarvam["🇮🇳 Sarvam AI"]
+        Bulbul["Bulbul v4 Flash<br/>text to speech"]
+        Saaras["Saaras v4<br/>speech to text"]
+        Mayura["Mayura<br/>translate · transliterate"]
+        LLM["Sarvam-105B<br/>chat"]
+    end
+
+    Hooks -- "fetch" --> Speak & Listen & Words & Story & Buddy
+    Lib -- "sarvamai SDK<br/>(API key stays here)" --> Bulbul & Saaras & Mayura & LLM
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### The "say it back" loop
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+This is the heart of the app: a child hears a word, says it, and gets stars.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```mermaid
+sequenceDiagram
+    actor Child
+    participant App as Browser
+    participant API as Shiksha API routes
+    participant Sarvam as Sarvam AI
 
-## Learn More
+    Child->>App: taps 🔈 Listen
+    App->>API: GET /api/speak?text=कुत्ता&language=hi-IN
+    API->>Sarvam: Bulbul text-to-speech
+    Sarvam-->>API: MP3 audio
+    API-->>App: audio (cached for a year)
+    App-->>Child: plays "कुत्ता"
 
-To learn more about Next.js, take a look at the following resources:
+    Child->>App: taps 🎤 and says the word
+    App->>API: POST /api/listen (audio clip)
+    API->>Sarvam: Saaras speech-to-text
+    Sarvam-->>API: transcript
+    API-->>App: { transcript }
+    App->>App: compare with expected word → 0–3 stars
+    App-->>Child: ⭐⭐⭐ "Perfect!"
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### A conversation with Mitthu
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```mermaid
+sequenceDiagram
+    actor Child
+    participant App as Browser
+    participant API as Shiksha API routes
+    participant Sarvam as Sarvam AI
 
-## Deploy on Vercel
+    Child->>App: speaks into the mic
+    App->>API: POST /api/listen (no language given)
+    API->>Sarvam: Saaras, auto-detect language
+    Sarvam-->>App: transcript + detected language
+    App->>API: POST /api/buddy (last 8 turns)
+    API->>Sarvam: Sarvam-105B with child-safety rules
+    Sarvam-->>API: reply in the new language
+    API->>Sarvam: Mayura, translate reply to home language
+    API-->>App: { reply, meaning }
+    App->>API: GET /api/speak (reply)
+    App-->>Child: Mitthu speaks, meaning shown below
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Each folder has one job, and a file rarely needs to know about anything outside its own layer.
+
+```
+src/
+├── app/                      Routes only — pages are thin wrappers
+│   ├── api/
+│   │   ├── speak/            GET   text → audio
+│   │   ├── listen/           POST  audio → text
+│   │   ├── words/            POST  lesson words → translated cards
+│   │   ├── story/            POST  theme → story
+│   │   └── buddy/            POST  conversation → Mitthu's reply
+│   ├── learn/ · speak/ · story/ · buddy/ · me/
+│   ├── layout.tsx            Fonts and the app shell
+│   └── globals.css           Design tokens and animations
+│
+├── components/               One folder per screen
+│   ├── ui/                   Button, Card, Mascot, Stars, Confetti …
+│   ├── layout/               AppShell, Header, NavBar
+│   ├── onboarding/           Name and language pickers
+│   ├── practice/             PracticeCard, WordDeck, MicButton, ListenButton
+│   ├── learn/ · speak/ · story/ · buddy/ · home/ · profile/
+│
+├── hooks/                    Browser behaviour, reusable across screens
+│   ├── useSpeaker.ts         Play text aloud
+│   ├── useRecorder.ts        Record a short clip
+│   ├── useSayIt.ts           Record → transcribe → score
+│   ├── useTranslatedWords.ts Fetch and cache a lesson
+│   └── useProfile.ts · useProgress.ts
+│
+├── lib/
+│   ├── sarvam/               The ONLY place that talks to Sarvam (server-only)
+│   │   ├── client.ts         SDK client and model names
+│   │   ├── speech.ts         Bulbul and Saaras
+│   │   ├── text.ts           Mayura and transliteration
+│   │   └── tutor.ts          Sarvam-105B prompts and safety rules
+│   ├── server/http.ts        Input checks and one error format for all routes
+│   ├── api.ts                Browser helpers for calling our own routes
+│   ├── scoring.ts            Pronunciation score (pure, unit-tested)
+│   ├── quiz.ts               Quiz round builder (pure, unit-tested)
+│   ├── languages.ts          The 11 supported languages
+│   └── storage.ts            A tiny localStorage store
+│
+├── content/                  The curriculum as plain data
+│   ├── topics.ts             8 topics × 8 words
+│   └── storyThemes.ts
+└── types/                    Shapes shared by server and browser
+```
+
+## Design decisions
+
+- **Curriculum as data, translation at runtime.** `content/topics.ts` is a list of English
+  words with emoji. Adding a topic is a few lines; adding a language is one entry in
+  `languages.ts`.
+- **One Sarvam boundary.** Everything under `lib/sarvam` is marked `server-only`, so the API
+  key cannot be bundled into browser code by mistake. Model names live in one constant.
+- **Pay for a word once.** `/api/speak` is a cacheable `GET`, so a CDN serves the same audio to
+  every child after the first request. Translated lessons are cached on the device.
+- **Scoring you can read.** Sarvam has no pronunciation-score API, so `scoring.ts` compares
+  the transcript with the expected phrase using edit distance. The thresholds are deliberately
+  generous: a recogniser is harder on young voices than a teacher would be.
+- **Safe for children by construction.** No accounts, no ads, no analytics, no database. Voice
+  clips are forwarded to Sarvam for transcription and never stored by Shiksha. Every prompt to
+  the chat model carries the same child-safety rules, and Mitthu is told never to ask for
+  personal details. The child's name stays on the device and is not sent to any API.
+- **Built for small hands.** Large tap targets, a five-item bottom bar, emoji instead of menus,
+  visible focus rings, `lang` attributes for screen readers, and reduced-motion support.
+
+## Run it locally
+
+You need Node.js 22.18 or newer and a Sarvam API key from the
+[Sarvam dashboard](https://dashboard.sarvam.ai).
+
+```bash
+git clone https://github.com/abhay-codes07/shiksha.git
+cd shiksha
+npm install
+cp .env.example .env.local     # then paste your key into .env.local
+npm run dev                    # http://localhost:3000
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm test` | Unit tests for scoring and the quiz builder |
+| `npm run lint` | ESLint |
+
+## Deploy in one click
+
+Press **Deploy with Vercel** at the top of this page, paste your `SARVAM_API_KEY` when asked,
+and the app is live. That single environment variable is the only configuration.
+
+> A deployed copy spends your Sarvam credits whenever anyone uses it. The routes limit input
+> sizes, but there is no per-visitor rate limit yet — keep an eye on your usage for a public link.
+
+## API reference
+
+| Route | Input | Output |
+|---|---|---|
+| `GET /api/speak` | `?text=…&language=hi-IN` | `audio/mpeg` |
+| `POST /api/listen` | multipart `audio`, optional `language` | `{ transcript, languageCode }` |
+| `POST /api/words` | `{ words[], language, homeLanguage }` | `{ words: [{ native, roman, meaning }] }` |
+| `POST /api/story` | `{ theme, language, homeLanguage }` | `{ title, lines: [{ native, roman, meaning }] }` |
+| `POST /api/buddy` | `{ messages[], language, homeLanguage }` | `{ reply, meaning }` |
+
+Errors always come back as `{ "error": "a short, friendly sentence" }`.
+
+## What's next
+
+See [`docs/PLAN.md`](docs/PLAN.md) for the build plan and [`docs/RESEARCH.md`](docs/RESEARCH.md)
+for the research behind it. Next up: word-by-word read-along highlighting using Saaras word
+timestamps, a "snap your textbook" mode with Sarvam Vision, and offline lesson packs.
+
+---
+
+<div align="center">
+Built for the Sarvam AI Year-End Hackathon · Made with ❤️ for every child who thinks in more than one language.
+</div>
