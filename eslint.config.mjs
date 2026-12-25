@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The trailer is a separate HyperFrames project with a bundled library.
+    "brag-output/**",
   ]),
 ]);
 
