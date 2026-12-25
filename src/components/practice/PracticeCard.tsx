@@ -18,16 +18,25 @@ type PracticeCardProps = {
   word: TranslatedWord;
   language: LanguageCode;
   accent: string;
+  /** The other words in this set; saying one of them is a clear wrong answer. */
+  others: string[];
 };
 
 /** One word: see it, hear it, say it, and earn stars for saying it well. */
-export function PracticeCard({ wordKey, emoji, word, language, accent }: PracticeCardProps) {
+export function PracticeCard({
+  wordKey,
+  emoji,
+  word,
+  language,
+  accent,
+  others,
+}: PracticeCardProps) {
   const speaker = useSpeaker();
   const sayIt = useSayIt(language);
   const { addStars, markWordLearned } = useProgress();
 
   function handleRecord() {
-    sayIt.start(word.native, (scored) => {
+    sayIt.start({ expected: word.native, roman: word.roman, others }, (scored) => {
       addStars(scored.stars);
       if (scored.stars >= 2) markWordLearned(wordKey);
     });

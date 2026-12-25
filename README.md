@@ -218,9 +218,11 @@ src/
   by every child, then kept on the device too.
 - **A bill that cannot run away.** Every route counts its Sarvam calls against a limit per visitor
   and a daily limit for the whole site, both set in `lib/server/usage.ts`.
-- **Scoring you can read.** Sarvam has no pronunciation-score API, so `scoring.ts` compares
-  the transcript with the expected phrase using edit distance. The thresholds are deliberately
-  generous: a recogniser is harder on young voices than a teacher would be.
+- **Scoring by sound, not spelling.** Sarvam has no pronunciation-score API, so `scoring.ts`
+  compares the transcript with the expected phrase itself. Every Indian script is folded onto one
+  set of sounds, digits are read back as number words, and phrases are matched word by word. On
+  two labelled sets of 330 answers it disagrees with the teacher label on under 3%, against 36%
+  for plain edit distance. Those sets are written transcripts, not real recordings yet.
 - **Safe for children by construction.** No accounts, no ads, no analytics, no user database. Voice
   clips are forwarded to Sarvam for transcription and never stored by Shiksha. Every prompt to
   the chat model carries the same child-safety rules, and Mitthu is told never to ask for

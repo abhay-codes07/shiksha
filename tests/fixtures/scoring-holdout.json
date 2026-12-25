@@ -1,0 +1,2642 @@
+[
+ {
+  "language": "hi-IN",
+  "expected": "नमस्ते",
+  "roman": "namaste",
+  "heard": "नमस्ते।",
+  "label": "correct",
+  "why": "trailing danda"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "धन्यवाद!",
+  "roman": "dhanyavaad",
+  "heard": "धन्यवाद",
+  "label": "correct",
+  "why": "punctuation only"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "आप कैसे हैं?",
+  "roman": "aap kaise hain",
+  "heard": "आप कैसे है",
+  "label": "correct",
+  "why": "nasal mark dropped by recogniser"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "पाँच",
+  "roman": "paanch",
+  "heard": "पांच",
+  "label": "correct",
+  "why": "chandrabindu written as anusvara"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "सात",
+  "roman": "saat",
+  "heard": "7",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "तीन",
+  "roman": "teen",
+  "heard": "३",
+  "label": "correct",
+  "why": "native digit"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "दस",
+  "roman": "das",
+  "heard": "10",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "सफ़ेद रंग",
+  "roman": "safed rang",
+  "heard": "सफेद रंग",
+  "label": "correct",
+  "why": "nukta dropped"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "शुभ रात्रि",
+  "roman": "shubh raatri",
+  "heard": "शुभरात्रि",
+  "label": "correct",
+  "why": "words merged"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "हाथी",
+  "roman": "haathi",
+  "heard": "उम्म हाथी हाथी",
+  "label": "correct",
+  "why": "filler and repetition"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "तरबूज",
+  "roman": "tarbooj",
+  "heard": "यह तरबूज है",
+  "label": "correct",
+  "why": "carrier sentence"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "दादी",
+  "roman": "daadi",
+  "heard": "dadi",
+  "label": "correct",
+  "why": "Latin output"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "मुझे भूख लगी है।",
+  "roman": "mujhe bhookh lagi hai",
+  "heard": "मुझे भूख लगी है",
+  "label": "correct",
+  "why": "punctuation only"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "चिड़िया",
+  "roman": "chidiya",
+  "heard": "चिडिया",
+  "label": "correct",
+  "why": "nukta dropped"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "सफ़ेद रंग",
+  "roman": "safed rang",
+  "heard": "काला रंग",
+  "label": "wrong",
+  "why": "other colour, shares one word"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "बिल्ली",
+  "roman": "billi",
+  "heard": "दिल्ली",
+  "label": "wrong",
+  "why": "different real word"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "छह",
+  "roman": "chhah",
+  "heard": "8",
+  "label": "wrong",
+  "why": "different number"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "नौ",
+  "roman": "nau",
+  "heard": "नाव",
+  "label": "wrong",
+  "why": "minimal pair, boat"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "सेब",
+  "roman": "seb",
+  "heard": "apple",
+  "label": "wrong",
+  "why": "English word instead"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "नमस्ते",
+  "roman": "namaste",
+  "heard": "अलविदा",
+  "label": "wrong",
+  "why": "other greeting"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "चाचा",
+  "roman": "chaacha",
+  "heard": "चाची",
+  "label": "wrong",
+  "why": "other family member"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "शेर",
+  "roman": "sher",
+  "heard": "चीता",
+  "label": "wrong",
+  "why": "other animal"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "पानी",
+  "roman": "paani",
+  "heard": "रानी",
+  "label": "wrong",
+  "why": "rhyming different word"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "मैं तुमसे प्यार करता हूँ",
+  "roman": "main tumse pyaar karta hoon",
+  "heard": "प्यार करता हूँ",
+  "label": "partial",
+  "why": "first words dropped"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "हरा रंग",
+  "roman": "hara rang",
+  "heard": "हरा",
+  "label": "partial",
+  "why": "second word dropped"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "चलो खेलते हैं",
+  "roman": "chalo khelte hain",
+  "heard": "चलो",
+  "label": "partial",
+  "why": "only first word"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "तितली",
+  "roman": "titli",
+  "heard": "तिकली",
+  "label": "partial",
+  "why": "one wrong consonant"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "आप कैसे हैं?",
+  "roman": "aap kaise hain",
+  "heard": "कैसे हैं",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "सूरज",
+  "roman": "sooraj",
+  "heard": "",
+  "label": "silence",
+  "why": "nothing heard"
+ },
+ {
+  "language": "hi-IN",
+  "expected": "केला",
+  "roman": "kela",
+  "heard": "हम्म",
+  "label": "silence",
+  "why": "filler only"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "নমস্কার",
+  "roman": "nomoshkar",
+  "heard": "নমস্কার।",
+  "label": "correct",
+  "why": "trailing danda"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "ধন্যবাদ",
+  "roman": "dhonyobad",
+  "heard": "ধন্যবাদ",
+  "label": "correct",
+  "why": "exact"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "তুমি কেমন আছো?",
+  "roman": "tumi kemon achho",
+  "heard": "তুমি কেমন আছ",
+  "label": "correct",
+  "why": "final vowel spelling variant"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "শুভ রাত্রি",
+  "roman": "shubho ratri",
+  "heard": "শুভরাত্রি",
+  "label": "correct",
+  "why": "words merged"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "চার",
+  "roman": "char",
+  "heard": "4",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "আট",
+  "roman": "aat",
+  "heard": "৮",
+  "label": "correct",
+  "why": "native digit"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "দুই",
+  "roman": "dui",
+  "heard": "2",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "বিড়াল",
+  "roman": "biral",
+  "heard": "বিড়াল",
+  "label": "correct",
+  "why": "nukta letter decomposed"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "হাতি",
+  "roman": "hati",
+  "heard": "হাতী",
+  "label": "correct",
+  "why": "vowel length spelling"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "কলা",
+  "roman": "kola",
+  "heard": "এটা কলা",
+  "label": "correct",
+  "why": "carrier phrase"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "সবুজ রং",
+  "roman": "sobuj rong",
+  "heard": "সবুজ রঙ",
+  "label": "correct",
+  "why": "anusvara vs nga spelling"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "মা",
+  "roman": "ma",
+  "heard": "মা মা",
+  "label": "correct",
+  "why": "repetition"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "আমার খিদে পেয়েছে",
+  "roman": "amar khide peyechhe",
+  "heard": "আমার খিদে পেয়েছে।",
+  "label": "correct",
+  "why": "punctuation only"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "জল",
+  "roman": "jol",
+  "heard": "jol",
+  "label": "correct",
+  "why": "Latin output"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "লাল রং",
+  "roman": "lal rong",
+  "heard": "নীল রং",
+  "label": "wrong",
+  "why": "other colour, shares one word"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "কুকুর",
+  "roman": "kukur",
+  "heard": "পুকুর",
+  "label": "wrong",
+  "why": "minimal pair, pond"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "তিন",
+  "roman": "tin",
+  "heard": "দিন",
+  "label": "wrong",
+  "why": "minimal pair, day"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "পাঁচ",
+  "roman": "panch",
+  "heard": "6",
+  "label": "wrong",
+  "why": "different number"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "আম",
+  "roman": "aam",
+  "heard": "mango",
+  "label": "wrong",
+  "why": "English word instead"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "সুপ্রভাত",
+  "roman": "suprobhat",
+  "heard": "শুভ রাত্রি",
+  "label": "wrong",
+  "why": "other greeting"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "দাদা",
+  "roman": "dada",
+  "heard": "দিদি",
+  "label": "wrong",
+  "why": "other family member"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "গরু",
+  "roman": "goru",
+  "heard": "ছাগল",
+  "label": "wrong",
+  "why": "other animal"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "ভাত",
+  "roman": "bhat",
+  "heard": "হাত",
+  "label": "wrong",
+  "why": "minimal pair, hand"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "আমি তোমাকে ভালোবাসি",
+  "roman": "ami tomake bhalobashi",
+  "heard": "ভালোবাসি",
+  "label": "partial",
+  "why": "first words dropped"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "চলো খেলি",
+  "roman": "cholo kheli",
+  "heard": "খেলি",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "হলুদ রং",
+  "roman": "holud rong",
+  "heard": "হলুদ",
+  "label": "partial",
+  "why": "second word dropped"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "প্রজাপতি",
+  "roman": "projapoti",
+  "heard": "পজাপতি",
+  "label": "partial",
+  "why": "cluster consonant dropped"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "তরমুজ",
+  "roman": "tormuj",
+  "heard": "তলমুজ",
+  "label": "partial",
+  "why": "r said as l"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "সূর্য",
+  "roman": "surjo",
+  "heard": "",
+  "label": "silence",
+  "why": "nothing heard"
+ },
+ {
+  "language": "bn-IN",
+  "expected": "দুধ",
+  "roman": "dudh",
+  "heard": "উম",
+  "label": "silence",
+  "why": "filler only"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "வணக்கம்",
+  "roman": "vanakkam",
+  "heard": "வணக்கம்.",
+  "label": "correct",
+  "why": "trailing full stop"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "நன்றி",
+  "roman": "nandri",
+  "heard": "நன்றி",
+  "label": "correct",
+  "why": "exact"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "எப்படி இருக்கிறீர்கள்?",
+  "roman": "eppadi irukkireergal",
+  "heard": "எப்படி இருக்கிறீர்கள்",
+  "label": "correct",
+  "why": "punctuation only"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "காலை வணக்கம்",
+  "roman": "kaalai vanakkam",
+  "heard": "காலைவணக்கம்",
+  "label": "correct",
+  "why": "words merged"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "ஐந்து",
+  "roman": "ainthu",
+  "heard": "5",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "ஒன்பது",
+  "roman": "onbathu",
+  "heard": "9",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "மூன்று",
+  "roman": "moondru",
+  "heard": "௩",
+  "label": "correct",
+  "why": "native digit"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "யானை",
+  "roman": "yaanai",
+  "heard": "ம்ம் யானை",
+  "label": "correct",
+  "why": "leading filler"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "பூனை",
+  "roman": "poonai",
+  "heard": "இது பூனை",
+  "label": "correct",
+  "why": "carrier phrase"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "வாழைப்பழம்",
+  "roman": "vaazhaippazham",
+  "heard": "வாழை பழம்",
+  "label": "correct",
+  "why": "compound split, sandhi letter dropped"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "அம்மா",
+  "roman": "amma",
+  "heard": "amma",
+  "label": "correct",
+  "why": "Latin output"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "பச்சை நிறம்",
+  "roman": "pachchai niram",
+  "heard": "பச்சை நிறம்",
+  "label": "correct",
+  "why": "exact"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "எனக்கு பசிக்கிறது",
+  "roman": "enakku pasikkirathu",
+  "heard": "எனக்குப் பசிக்கிறது",
+  "label": "correct",
+  "why": "sandhi letter added"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "தண்ணீர்",
+  "roman": "thanneer",
+  "heard": "தண்ணீர் தண்ணீர்",
+  "label": "correct",
+  "why": "repetition"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "வெள்ளை நிறம்",
+  "roman": "vellai niram",
+  "heard": "கருப்பு நிறம்",
+  "label": "wrong",
+  "why": "other colour, shares one word"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "பால்",
+  "roman": "paal",
+  "heard": "பல்",
+  "label": "wrong",
+  "why": "minimal pair, tooth"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "மலை",
+  "roman": "malai",
+  "heard": "மழை",
+  "label": "wrong",
+  "why": "minimal pair, rain"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "ஏழு",
+  "roman": "ezhu",
+  "heard": "8",
+  "label": "wrong",
+  "why": "different number"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "ஆறு",
+  "roman": "aaru",
+  "heard": "ஆடு",
+  "label": "wrong",
+  "why": "minimal pair, goat"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "மாம்பழம்",
+  "roman": "maambazham",
+  "heard": "mango",
+  "label": "wrong",
+  "why": "English word instead"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "நன்றி",
+  "roman": "nandri",
+  "heard": "வணக்கம்",
+  "label": "wrong",
+  "why": "other greeting"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "தாத்தா",
+  "roman": "thaaththa",
+  "heard": "பாட்டி",
+  "label": "wrong",
+  "why": "other family member"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "குரங்கு",
+  "roman": "kurangu",
+  "heard": "சிங்கம்",
+  "label": "wrong",
+  "why": "other animal"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "நான் உன்னை நேசிக்கிறேன்",
+  "roman": "naan unnai nesikkiren",
+  "heard": "நான் உன்னை",
+  "label": "partial",
+  "why": "last word missing"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "வா விளையாடலாம்",
+  "roman": "vaa vilaiyaadalaam",
+  "heard": "விளையாடலாம்",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "சிவப்பு நிறம்",
+  "roman": "sivappu niram",
+  "heard": "சிவப்பு",
+  "label": "partial",
+  "why": "second word dropped"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "பட்டாம்பூச்சி",
+  "roman": "pattaampoochchi",
+  "heard": "பட்டாம்பூதி",
+  "label": "partial",
+  "why": "one wrong consonant"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "இனிய இரவு",
+  "roman": "iniya iravu",
+  "heard": "இரவு",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "சூரியன்",
+  "roman": "sooriyan",
+  "heard": "",
+  "label": "silence",
+  "why": "nothing heard"
+ },
+ {
+  "language": "ta-IN",
+  "expected": "மரம்",
+  "roman": "maram",
+  "heard": "ம்ம்",
+  "label": "silence",
+  "why": "filler only"
+ },
+ {
+  "language": "te-IN",
+  "expected": "నమస్కారం",
+  "roman": "namaskaaram",
+  "heard": "నమస్కారం.",
+  "label": "correct",
+  "why": "trailing full stop"
+ },
+ {
+  "language": "te-IN",
+  "expected": "ధన్యవాదాలు",
+  "roman": "dhanyavaadaalu",
+  "heard": "ధన్యవాదాలు",
+  "label": "correct",
+  "why": "exact"
+ },
+ {
+  "language": "te-IN",
+  "expected": "మీరు ఎలా ఉన్నారు?",
+  "roman": "meeru elaa unnaaru",
+  "heard": "మీరు ఎలా ఉన్నారు",
+  "label": "correct",
+  "why": "punctuation only"
+ },
+ {
+  "language": "te-IN",
+  "expected": "శుభోదయం",
+  "roman": "shubhodayam",
+  "heard": "శుభోదయము",
+  "label": "correct",
+  "why": "accepted alternate ending"
+ },
+ {
+  "language": "te-IN",
+  "expected": "నాలుగు",
+  "roman": "naalugu",
+  "heard": "4",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "te-IN",
+  "expected": "పది",
+  "roman": "padi",
+  "heard": "10",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "te-IN",
+  "expected": "రెండు",
+  "roman": "rendu",
+  "heard": "౨",
+  "label": "correct",
+  "why": "native digit"
+ },
+ {
+  "language": "te-IN",
+  "expected": "ఏనుగు",
+  "roman": "enugu",
+  "heard": "ఆ ఏనుగు",
+  "label": "correct",
+  "why": "leading filler"
+ },
+ {
+  "language": "te-IN",
+  "expected": "పిల్లి",
+  "roman": "pilli",
+  "heard": "ఇది పిల్లి",
+  "label": "correct",
+  "why": "carrier phrase"
+ },
+ {
+  "language": "te-IN",
+  "expected": "అరటిపండు",
+  "roman": "aratipandu",
+  "heard": "అరటి పండు",
+  "label": "correct",
+  "why": "compound split"
+ },
+ {
+  "language": "te-IN",
+  "expected": "ఆకుపచ్చ రంగు",
+  "roman": "aakupachcha rangu",
+  "heard": "ఆకుపచ్చరంగు",
+  "label": "correct",
+  "why": "words merged"
+ },
+ {
+  "language": "te-IN",
+  "expected": "అమ్మ",
+  "roman": "amma",
+  "heard": "amma",
+  "label": "correct",
+  "why": "Latin output"
+ },
+ {
+  "language": "te-IN",
+  "expected": "నాకు ఆకలిగా ఉంది",
+  "roman": "naaku aakaligaa undi",
+  "heard": "నాకు ఆకలిగా వుంది",
+  "label": "correct",
+  "why": "accepted initial vowel variant"
+ },
+ {
+  "language": "te-IN",
+  "expected": "నీళ్ళు",
+  "roman": "neellu",
+  "heard": "నీళ్లు",
+  "label": "correct",
+  "why": "alternate conjunct spelling"
+ },
+ {
+  "language": "te-IN",
+  "expected": "ఎరుపు రంగు",
+  "roman": "erupu rangu",
+  "heard": "నలుపు రంగు",
+  "label": "wrong",
+  "why": "other colour, shares one word"
+ },
+ {
+  "language": "te-IN",
+  "expected": "పాలు",
+  "roman": "paalu",
+  "heard": "పూలు",
+  "label": "wrong",
+  "why": "minimal pair, flowers"
+ },
+ {
+  "language": "te-IN",
+  "expected": "కోతి",
+  "roman": "kothi",
+  "heard": "కోడి",
+  "label": "wrong",
+  "why": "minimal pair, hen"
+ },
+ {
+  "language": "te-IN",
+  "expected": "ఆరు",
+  "roman": "aaru",
+  "heard": "7",
+  "label": "wrong",
+  "why": "different number"
+ },
+ {
+  "language": "te-IN",
+  "expected": "ఐదు",
+  "roman": "aidu",
+  "heard": "ఎనిమిది",
+  "label": "wrong",
+  "why": "different number word"
+ },
+ {
+  "language": "te-IN",
+  "expected": "మామిడి పండు",
+  "roman": "maamidi pandu",
+  "heard": "mango",
+  "label": "wrong",
+  "why": "English word instead"
+ },
+ {
+  "language": "te-IN",
+  "expected": "శుభ రాత్రి",
+  "roman": "shubha raatri",
+  "heard": "శుభోదయం",
+  "label": "wrong",
+  "why": "other greeting"
+ },
+ {
+  "language": "te-IN",
+  "expected": "అన్న",
+  "roman": "anna",
+  "heard": "అక్క",
+  "label": "wrong",
+  "why": "other family member"
+ },
+ {
+  "language": "te-IN",
+  "expected": "ఆవు",
+  "roman": "aavu",
+  "heard": "గేదె",
+  "label": "wrong",
+  "why": "other animal"
+ },
+ {
+  "language": "te-IN",
+  "expected": "నేను నిన్ను ప్రేమిస్తున్నాను",
+  "roman": "nenu ninnu premistunnaanu",
+  "heard": "ప్రేమిస్తున్నాను",
+  "label": "partial",
+  "why": "first words dropped"
+ },
+ {
+  "language": "te-IN",
+  "expected": "ఆడుకుందాం రా",
+  "roman": "aadukundaam raa",
+  "heard": "ఆడుకుందాం",
+  "label": "partial",
+  "why": "last word dropped"
+ },
+ {
+  "language": "te-IN",
+  "expected": "పసుపు రంగు",
+  "roman": "pasupu rangu",
+  "heard": "పసుపు",
+  "label": "partial",
+  "why": "second word dropped"
+ },
+ {
+  "language": "te-IN",
+  "expected": "సీతాకోకచిలుక",
+  "roman": "seethaakokachiluka",
+  "heard": "సీతాకోకతిలుక",
+  "label": "partial",
+  "why": "one wrong consonant"
+ },
+ {
+  "language": "te-IN",
+  "expected": "మీరు ఎలా ఉన్నారు?",
+  "roman": "meeru elaa unnaaru",
+  "heard": "ఎలా ఉన్నారు",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "te-IN",
+  "expected": "సూర్యుడు",
+  "roman": "sooryudu",
+  "heard": "",
+  "label": "silence",
+  "why": "nothing heard"
+ },
+ {
+  "language": "te-IN",
+  "expected": "చెట్టు",
+  "roman": "chettu",
+  "heard": "ఊ",
+  "label": "silence",
+  "why": "filler only"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ನಮಸ್ಕಾರ",
+  "roman": "namaskaara",
+  "heard": "ನಮಸ್ಕಾರ.",
+  "label": "correct",
+  "why": "trailing full stop"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಧನ್ಯವಾದಗಳು",
+  "roman": "dhanyavaadagalu",
+  "heard": "ಧನ್ಯವಾದಗಳು",
+  "label": "correct",
+  "why": "exact"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ನೀವು ಹೇಗಿದ್ದೀರಿ?",
+  "roman": "neevu hegiddeeri",
+  "heard": "ನೀವು ಹೇಗೆ ಇದ್ದೀರಿ",
+  "label": "correct",
+  "why": "sandhi written split"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಶುಭೋದಯ",
+  "roman": "shubhodaya",
+  "heard": "ಶುಭೋದಯ!",
+  "label": "correct",
+  "why": "punctuation only"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಮೂರು",
+  "roman": "mooru",
+  "heard": "3",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಎಂಟು",
+  "roman": "entu",
+  "heard": "8",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಆರು",
+  "roman": "aaru",
+  "heard": "೬",
+  "label": "correct",
+  "why": "native digit"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಆನೆ",
+  "roman": "aane",
+  "heard": "ಆ ಆನೆ ಆನೆ",
+  "label": "correct",
+  "why": "filler and repetition"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಬೆಕ್ಕು",
+  "roman": "bekku",
+  "heard": "ಇದು ಬೆಕ್ಕು",
+  "label": "correct",
+  "why": "carrier phrase"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಬಾಳೆಹಣ್ಣು",
+  "roman": "baalehannu",
+  "heard": "ಬಾಳೆ ಹಣ್ಣು",
+  "label": "correct",
+  "why": "compound split"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಹಸಿರು ಬಣ್ಣ",
+  "roman": "hasiru banna",
+  "heard": "ಹಸಿರುಬಣ್ಣ",
+  "label": "correct",
+  "why": "words merged"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಅಪ್ಪ",
+  "roman": "appa",
+  "heard": "appa",
+  "label": "correct",
+  "why": "Latin output"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ನನಗೆ ಹಸಿವಾಗಿದೆ",
+  "roman": "nanage hasivaagide",
+  "heard": "ನನಗೆ ಹಸಿವಾಗಿದೆ।",
+  "label": "correct",
+  "why": "trailing danda"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಸೂರ್ಯ",
+  "roman": "soorya",
+  "heard": "ಸೂರ‍್ಯ",
+  "label": "correct",
+  "why": "joiner variant of the same conjunct"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಕೆಂಪು ಬಣ್ಣ",
+  "roman": "kempu banna",
+  "heard": "ಕಪ್ಪು ಬಣ್ಣ",
+  "label": "wrong",
+  "why": "other colour, shares one word"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಹಾಲು",
+  "roman": "haalu",
+  "heard": "ಹಲ್ಲು",
+  "label": "wrong",
+  "why": "minimal pair, tooth"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಹೂವು",
+  "roman": "hoovu",
+  "heard": "ಹಾವು",
+  "label": "wrong",
+  "why": "minimal pair, snake"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಏಳು",
+  "roman": "elu",
+  "heard": "9",
+  "label": "wrong",
+  "why": "different number"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಐದು",
+  "roman": "aidu",
+  "heard": "ಹತ್ತು",
+  "label": "wrong",
+  "why": "different number word"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಮಾವಿನ ಹಣ್ಣು",
+  "roman": "maavina hannu",
+  "heard": "mango",
+  "label": "wrong",
+  "why": "English word instead"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಶುಭ ರಾತ್ರಿ",
+  "roman": "shubha raatri",
+  "heard": "ಶುಭೋದಯ",
+  "label": "wrong",
+  "why": "other greeting"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಅಜ್ಜ",
+  "roman": "ajja",
+  "heard": "ಅಜ್ಜಿ",
+  "label": "wrong",
+  "why": "other family member"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ನಾಯಿ",
+  "roman": "naayi",
+  "heard": "ಕುದುರೆ",
+  "label": "wrong",
+  "why": "other animal"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ",
+  "roman": "naanu ninnannu preetisuttene",
+  "heard": "ಪ್ರೀತಿಸುತ್ತೇನೆ",
+  "label": "partial",
+  "why": "first words dropped"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಬಾ ಆಡೋಣ",
+  "roman": "baa aadona",
+  "heard": "ಆಡೋಣ",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಹಳದಿ ಬಣ್ಣ",
+  "roman": "haladi banna",
+  "heard": "ಹಳದಿ",
+  "label": "partial",
+  "why": "second word dropped"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಕಲ್ಲಂಗಡಿ",
+  "roman": "kallangadi",
+  "heard": "ಕಲ್ಲಂಗರಿ",
+  "label": "partial",
+  "why": "one wrong consonant"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ತೆಂಗಿನಕಾಯಿ",
+  "roman": "tenginakaayi",
+  "heard": "ತೆಂಗಿನ",
+  "label": "partial",
+  "why": "second half of compound missing"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಮಳೆ",
+  "roman": "male",
+  "heard": "",
+  "label": "silence",
+  "why": "nothing heard"
+ },
+ {
+  "language": "kn-IN",
+  "expected": "ಅನ್ನ",
+  "roman": "anna",
+  "heard": "ಹ್ಮ್",
+  "label": "silence",
+  "why": "filler only"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "നമസ്കാരം",
+  "roman": "namaskaaram",
+  "heard": "നമസ്കാരം.",
+  "label": "correct",
+  "why": "trailing full stop"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "നന്ദി",
+  "roman": "nandi",
+  "heard": "നന്ദി",
+  "label": "correct",
+  "why": "exact"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "സുഖമാണോ?",
+  "roman": "sukhamaano",
+  "heard": "സുഖമാണോ",
+  "label": "correct",
+  "why": "punctuation only"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "ശുഭരാത്രി",
+  "roman": "shubharaathri",
+  "heard": "ശുഭ രാത്രി",
+  "label": "correct",
+  "why": "compound split"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "രണ്ട്",
+  "roman": "randu",
+  "heard": "2",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "ഏഴ്",
+  "roman": "ezhu",
+  "heard": "7",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "പത്ത്",
+  "roman": "paththu",
+  "heard": "൧൦",
+  "label": "correct",
+  "why": "native digits"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "ആന",
+  "roman": "aana",
+  "heard": "ആ ആന",
+  "label": "correct",
+  "why": "leading filler"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "പൂച്ച",
+  "roman": "poochcha",
+  "heard": "ഇത് പൂച്ച ആണ്",
+  "label": "correct",
+  "why": "carrier sentence"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "വാഴപ്പഴം",
+  "roman": "vaazhappazham",
+  "heard": "വാഴ പഴം",
+  "label": "correct",
+  "why": "compound split, doubled letter dropped"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "പച്ച നിറം",
+  "roman": "pachcha niram",
+  "heard": "പച്ചനിറം",
+  "label": "correct",
+  "why": "words merged"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "അമ്മ",
+  "roman": "amma",
+  "heard": "amma",
+  "label": "correct",
+  "why": "Latin output"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "എനിക്ക് വിശക്കുന്നു",
+  "roman": "enikku vishakkunnu",
+  "heard": "എനിക്കു വിശക്കുന്നു",
+  "label": "correct",
+  "why": "half-u written as full u"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "മയിൽ",
+  "roman": "mayil",
+  "heard": "മയില്‍",
+  "label": "correct",
+  "why": "chillu in older joiner encoding"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "വെള്ള നിറം",
+  "roman": "vella niram",
+  "heard": "കറുപ്പ് നിറം",
+  "label": "wrong",
+  "why": "other colour, shares one word"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "പാൽ",
+  "roman": "paal",
+  "heard": "പല്ല്",
+  "label": "wrong",
+  "why": "minimal pair, tooth"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "മഴ",
+  "roman": "mazha",
+  "heard": "മല",
+  "label": "wrong",
+  "why": "minimal pair, mountain"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "ആട്",
+  "roman": "aadu",
+  "heard": "ആറ്",
+  "label": "wrong",
+  "why": "minimal pair, six or river"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "അഞ്ച്",
+  "roman": "anchu",
+  "heard": "8",
+  "label": "wrong",
+  "why": "different number"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "മൂന്ന്",
+  "roman": "moonnu",
+  "heard": "നാല്",
+  "label": "wrong",
+  "why": "different number word"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "മാമ്പഴം",
+  "roman": "maambazham",
+  "heard": "mango",
+  "label": "wrong",
+  "why": "English word instead"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "സുപ്രഭാതം",
+  "roman": "suprabhaatham",
+  "heard": "ശുഭരാത്രി",
+  "label": "wrong",
+  "why": "other greeting"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "ചേട്ടൻ",
+  "roman": "chettan",
+  "heard": "ചേച്ചി",
+  "label": "wrong",
+  "why": "other family member"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു",
+  "roman": "njaan ninne snehikkunnu",
+  "heard": "സ്നേഹിക്കുന്നു",
+  "label": "partial",
+  "why": "first words dropped"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "നമുക്ക് കളിക്കാം",
+  "roman": "namukku kalikkaam",
+  "heard": "കളിക്കാം",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "ചുവപ്പ് നിറം",
+  "roman": "chuvappu niram",
+  "heard": "ചുവപ്പ്",
+  "label": "partial",
+  "why": "second word dropped"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "ചിത്രശലഭം",
+  "roman": "chithrashalabham",
+  "heard": "ചിത്രസലപം",
+  "label": "partial",
+  "why": "consonants mispronounced"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "തണ്ണിമത്തൻ",
+  "roman": "thannimaththan",
+  "heard": "തണ്ണിമക്കൻ",
+  "label": "partial",
+  "why": "one wrong consonant"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "സൂര്യൻ",
+  "roman": "sooryan",
+  "heard": "",
+  "label": "silence",
+  "why": "nothing heard"
+ },
+ {
+  "language": "ml-IN",
+  "expected": "ചോറ്",
+  "roman": "choru",
+  "heard": "ഉം",
+  "label": "silence",
+  "why": "filler only"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "नमस्कार",
+  "roman": "namaskaar",
+  "heard": "नमस्कार.",
+  "label": "correct",
+  "why": "trailing full stop"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "धन्यवाद",
+  "roman": "dhanyavaad",
+  "heard": "धन्यवाद",
+  "label": "correct",
+  "why": "exact"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "तू कसा आहेस?",
+  "roman": "too kasa aahes",
+  "heard": "तू कसा आहेस",
+  "label": "correct",
+  "why": "punctuation only"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "शुभ सकाळ",
+  "roman": "shubh sakaal",
+  "heard": "शुभसकाळ",
+  "label": "correct",
+  "why": "words merged"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "चार",
+  "roman": "chaar",
+  "heard": "4",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "सहा",
+  "roman": "saha",
+  "heard": "६",
+  "label": "correct",
+  "why": "native digit"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "नऊ",
+  "roman": "nau",
+  "heard": "9",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "हत्ती",
+  "roman": "hatti",
+  "heard": "अं हत्ती",
+  "label": "correct",
+  "why": "leading filler"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "मांजर",
+  "roman": "maanjar",
+  "heard": "हे मांजर आहे",
+  "label": "correct",
+  "why": "carrier sentence"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "केळं",
+  "roman": "kela",
+  "heard": "केळे",
+  "label": "correct",
+  "why": "accepted alternate spelling"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "पिवळा रंग",
+  "roman": "pivla rang",
+  "heard": "पिवळा रंग.",
+  "label": "correct",
+  "why": "trailing full stop"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "आई",
+  "roman": "aai",
+  "heard": "aai",
+  "label": "correct",
+  "why": "Latin output"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "मला भूक लागली आहे",
+  "roman": "mala bhook laagli aahe",
+  "heard": "मला भुक लागली आहे",
+  "label": "correct",
+  "why": "vowel length spelling"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "पाणी",
+  "roman": "paani",
+  "heard": "पाणी पाणी",
+  "label": "correct",
+  "why": "repetition"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "पांढरा रंग",
+  "roman": "paandhra rang",
+  "heard": "काळा रंग",
+  "label": "wrong",
+  "why": "other colour, shares one word"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "पाऊस",
+  "roman": "paaus",
+  "heard": "पाऊल",
+  "label": "wrong",
+  "why": "minimal pair, footstep"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "आंबा",
+  "roman": "aamba",
+  "heard": "mango",
+  "label": "wrong",
+  "why": "English word instead"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "तीन",
+  "roman": "teen",
+  "heard": "दोन",
+  "label": "wrong",
+  "why": "different number word"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "आठ",
+  "roman": "aath",
+  "heard": "5",
+  "label": "wrong",
+  "why": "different number"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "शुभ रात्री",
+  "roman": "shubh raatri",
+  "heard": "शुभ सकाळ",
+  "label": "wrong",
+  "why": "other greeting, shares one word"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "आजी",
+  "roman": "aaji",
+  "heard": "आजोबा",
+  "label": "wrong",
+  "why": "other family member"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "वाघ",
+  "roman": "vaagh",
+  "heard": "सिंह",
+  "label": "wrong",
+  "why": "other animal"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "दूध",
+  "roman": "doodh",
+  "heard": "दूर",
+  "label": "wrong",
+  "why": "different real word"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "माझे तुझ्यावर प्रेम आहे",
+  "roman": "maajhe tujhyaavar prem aahe",
+  "heard": "प्रेम आहे",
+  "label": "partial",
+  "why": "first words dropped"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "चला खेळूया",
+  "roman": "chala kheluya",
+  "heard": "चला",
+  "label": "partial",
+  "why": "only first word"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "लाल रंग",
+  "roman": "laal rang",
+  "heard": "लाल",
+  "label": "partial",
+  "why": "second word dropped"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "फुलपाखरू",
+  "roman": "phulpaakhru",
+  "heard": "फुलपाकलू",
+  "label": "partial",
+  "why": "consonants mispronounced"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "कलिंगड",
+  "roman": "kalingad",
+  "heard": "कलिंगल",
+  "label": "partial",
+  "why": "one wrong consonant"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "सूर्य",
+  "roman": "soorya",
+  "heard": "",
+  "label": "silence",
+  "why": "nothing heard"
+ },
+ {
+  "language": "mr-IN",
+  "expected": "भात",
+  "roman": "bhaat",
+  "heard": "हं",
+  "label": "silence",
+  "why": "filler only"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "નમસ્તે",
+  "roman": "namaste",
+  "heard": "નમસ્તે.",
+  "label": "correct",
+  "why": "trailing full stop"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "આભાર",
+  "roman": "aabhaar",
+  "heard": "આભાર",
+  "label": "correct",
+  "why": "exact"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "તમે કેમ છો?",
+  "roman": "tame kem chho",
+  "heard": "તમે કેમ છો",
+  "label": "correct",
+  "why": "punctuation only"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "શુભ રાત્રિ",
+  "roman": "shubh raatri",
+  "heard": "શુભ રાત્રી",
+  "label": "correct",
+  "why": "vowel length spelling"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "એક",
+  "roman": "ek",
+  "heard": "1",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "પાંચ",
+  "roman": "paanch",
+  "heard": "૫",
+  "label": "correct",
+  "why": "native digit"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "આઠ",
+  "roman": "aath",
+  "heard": "8",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "હાથી",
+  "roman": "haathi",
+  "heard": "અં હાથી",
+  "label": "correct",
+  "why": "leading filler"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "બિલાડી",
+  "roman": "bilaadi",
+  "heard": "આ બિલાડી છે",
+  "label": "correct",
+  "why": "carrier sentence"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "કેળું",
+  "roman": "kelun",
+  "heard": "કેળુ",
+  "label": "correct",
+  "why": "final nasal mark dropped"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "લીલો રંગ",
+  "roman": "leelo rang",
+  "heard": "લીલોરંગ",
+  "label": "correct",
+  "why": "words merged"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "દાદા",
+  "roman": "daada",
+  "heard": "dada",
+  "label": "correct",
+  "why": "Latin output"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "મને ભૂખ લાગી છે",
+  "roman": "mane bhookh laagi chhe",
+  "heard": "મને ભુખ લાગી છે",
+  "label": "correct",
+  "why": "vowel length spelling"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "દૂધ",
+  "roman": "doodh",
+  "heard": "દૂધ દૂધ",
+  "label": "correct",
+  "why": "repetition"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "સફેદ રંગ",
+  "roman": "safed rang",
+  "heard": "કાળો રંગ",
+  "label": "wrong",
+  "why": "other colour, shares one word"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "કૂતરો",
+  "roman": "kootro",
+  "heard": "કબૂતર",
+  "label": "wrong",
+  "why": "other animal, similar sound"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "ફળ",
+  "roman": "phal",
+  "heard": "ફૂલ",
+  "label": "wrong",
+  "why": "minimal pair, flower"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "સાત",
+  "roman": "saat",
+  "heard": "હાથ",
+  "label": "wrong",
+  "why": "rhyming different word"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "છ",
+  "roman": "chha",
+  "heard": "9",
+  "label": "wrong",
+  "why": "different number"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "દસ",
+  "roman": "das",
+  "heard": "બે",
+  "label": "wrong",
+  "why": "different number word"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "કેરી",
+  "roman": "keri",
+  "heard": "mango",
+  "label": "wrong",
+  "why": "English word instead"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "શુભ સવાર",
+  "roman": "shubh savaar",
+  "heard": "આવજો",
+  "label": "wrong",
+  "why": "other greeting"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "ભાઈ",
+  "roman": "bhaai",
+  "heard": "બહેન",
+  "label": "wrong",
+  "why": "other family member"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "હું તને પ્રેમ કરું છું",
+  "roman": "hun tane prem karun chhun",
+  "heard": "પ્રેમ કરું છું",
+  "label": "partial",
+  "why": "first words dropped"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "ચાલો રમીએ",
+  "roman": "chaalo ramiye",
+  "heard": "રમીએ",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "પીળો રંગ",
+  "roman": "peelo rang",
+  "heard": "પીળો",
+  "label": "partial",
+  "why": "second word dropped"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "પતંગિયું",
+  "roman": "patangiyun",
+  "heard": "પતંદિયું",
+  "label": "partial",
+  "why": "one wrong consonant"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "તરબૂચ",
+  "roman": "tarbooch",
+  "heard": "તલબૂચ",
+  "label": "partial",
+  "why": "r said as l"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "સૂરજ",
+  "roman": "sooraj",
+  "heard": "",
+  "label": "silence",
+  "why": "nothing heard"
+ },
+ {
+  "language": "gu-IN",
+  "expected": "રોટલી",
+  "roman": "rotli",
+  "heard": "હમ્મ",
+  "label": "silence",
+  "why": "filler only"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ",
+  "roman": "sat sri akaal",
+  "heard": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ",
+  "label": "correct",
+  "why": "accepted alternate spelling"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਧੰਨਵਾਦ",
+  "roman": "dhannvaad",
+  "heard": "ਧੰਨਵਾਦ।",
+  "label": "correct",
+  "why": "trailing danda"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਤੁਸੀਂ ਕਿਵੇਂ ਹੋ?",
+  "roman": "tusin kiven ho",
+  "heard": "ਤੁਸੀ ਕਿਵੇ ਹੋ",
+  "label": "correct",
+  "why": "nasal marks dropped"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਸ਼ੁਭ ਸਵੇਰ",
+  "roman": "shubh saver",
+  "heard": "ਸ਼ੁਭ ਸਵੇਰ",
+  "label": "correct",
+  "why": "nukta letter decomposed"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਦੋ",
+  "roman": "do",
+  "heard": "2",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਸੱਤ",
+  "roman": "satt",
+  "heard": "੭",
+  "label": "correct",
+  "why": "native digit"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਦਸ",
+  "roman": "das",
+  "heard": "10",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਹਾਥੀ",
+  "roman": "haathi",
+  "heard": "ਹਾਥੀ ਹਾਥੀ",
+  "label": "correct",
+  "why": "repetition"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਬਿੱਲੀ",
+  "roman": "billi",
+  "heard": "ਇਹ ਬਿੱਲੀ ਹੈ",
+  "label": "correct",
+  "why": "carrier sentence"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਕੇਲਾ",
+  "roman": "kela",
+  "heard": "ਕੇਲਾ",
+  "label": "correct",
+  "why": "exact"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਹਰਾ ਰੰਗ",
+  "roman": "hara rang",
+  "heard": "ਹਰਾਰੰਗ",
+  "label": "correct",
+  "why": "words merged"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਮਾਂ",
+  "roman": "maan",
+  "heard": "maa",
+  "label": "correct",
+  "why": "Latin output"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਮੈਨੂੰ ਭੁੱਖ ਲੱਗੀ ਹੈ",
+  "roman": "mainu bhukkh laggi hai",
+  "heard": "ਮੈਨੂੰ ਭੁਖ ਲਗੀ ਹੈ",
+  "label": "correct",
+  "why": "doubling mark dropped"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਪਾਣੀ",
+  "roman": "paani",
+  "heard": "ਅੰ ਪਾਣੀ",
+  "label": "correct",
+  "why": "leading filler"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਚਿੱਟਾ ਰੰਗ",
+  "roman": "chitta rang",
+  "heard": "ਕਾਲਾ ਰੰਗ",
+  "label": "wrong",
+  "why": "other colour, shares one word"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਕੁੱਤਾ",
+  "roman": "kutta",
+  "heard": "ਕੁੱਕੜ",
+  "label": "wrong",
+  "why": "other animal, similar start"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਦੁੱਧ",
+  "roman": "duddh",
+  "heard": "ਦੰਦ",
+  "label": "wrong",
+  "why": "different real word, tooth"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਚਾਰ",
+  "roman": "chaar",
+  "heard": "ਚਾਹ",
+  "label": "wrong",
+  "why": "minimal pair, tea"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਅੱਠ",
+  "roman": "atth",
+  "heard": "6",
+  "label": "wrong",
+  "why": "different number"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਪੰਜ",
+  "roman": "panj",
+  "heard": "ਨੌਂ",
+  "label": "wrong",
+  "why": "different number word"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਅੰਬ",
+  "roman": "amb",
+  "heard": "mango",
+  "label": "wrong",
+  "why": "English word instead"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਸ਼ੁਭ ਰਾਤ",
+  "roman": "shubh raat",
+  "heard": "ਸ਼ੁਭ ਸਵੇਰ",
+  "label": "wrong",
+  "why": "other greeting, shares one word"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਦਾਦਾ",
+  "roman": "daada",
+  "heard": "ਨਾਨਾ",
+  "label": "wrong",
+  "why": "other family member"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਮੈਂ ਤੁਹਾਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ",
+  "roman": "main tuhaanu pyaar karda haan",
+  "heard": "ਪਿਆਰ ਕਰਦਾ ਹਾਂ",
+  "label": "partial",
+  "why": "first words dropped"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਆਓ ਖੇਡੀਏ",
+  "roman": "aao khediye",
+  "heard": "ਖੇਡੀਏ",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਲਾਲ ਰੰਗ",
+  "roman": "laal rang",
+  "heard": "ਲਾਲ",
+  "label": "partial",
+  "why": "second word dropped"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਤਰਬੂਜ਼",
+  "roman": "tarbooz",
+  "heard": "ਤਲਬੂਜ",
+  "label": "partial",
+  "why": "r said as l"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਖਰਗੋਸ਼",
+  "roman": "khargosh",
+  "heard": "ਖਰਗੋਤ",
+  "label": "partial",
+  "why": "one wrong consonant"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਸੂਰਜ",
+  "roman": "sooraj",
+  "heard": "",
+  "label": "silence",
+  "why": "nothing heard"
+ },
+ {
+  "language": "pa-IN",
+  "expected": "ਰੋਟੀ",
+  "roman": "roti",
+  "heard": "ਹੂੰ",
+  "label": "silence",
+  "why": "filler only"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ନମସ୍କାର",
+  "roman": "namaskaar",
+  "heard": "ନମସ୍କାର।",
+  "label": "correct",
+  "why": "trailing danda"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଧନ୍ୟବାଦ",
+  "roman": "dhanyabaad",
+  "heard": "ଧନ୍ୟବାଦ",
+  "label": "correct",
+  "why": "exact"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଆପଣ କେମିତି ଅଛନ୍ତି?",
+  "roman": "aapana kemiti achhanti",
+  "heard": "ଆପଣ କେମିତି ଅଛନ୍ତି",
+  "label": "correct",
+  "why": "punctuation only"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଶୁଭ ରାତ୍ରି",
+  "roman": "shubha raatri",
+  "heard": "ଶୁଭରାତ୍ରି",
+  "label": "correct",
+  "why": "words merged"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ତିନି",
+  "roman": "tini",
+  "heard": "3",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଛଅ",
+  "roman": "chhaa",
+  "heard": "୬",
+  "label": "correct",
+  "why": "native digit"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ନଅ",
+  "roman": "naa",
+  "heard": "9",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ହାତୀ",
+  "roman": "haati",
+  "heard": "ହାତି",
+  "label": "correct",
+  "why": "vowel length spelling"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ବିଲେଇ",
+  "roman": "bilei",
+  "heard": "ଏଇଟା ବିଲେଇ",
+  "label": "correct",
+  "why": "carrier phrase"
+ },
+ {
+  "language": "od-IN",
+  "expected": "କଦଳୀ",
+  "roman": "kadali",
+  "heard": "ଅଁ କଦଳୀ",
+  "label": "correct",
+  "why": "leading filler"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ସବୁଜ ରଙ୍ଗ",
+  "roman": "sabuja ranga",
+  "heard": "ସବୁଜ ରଂଗ",
+  "label": "correct",
+  "why": "nasal written as anusvara"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ବାପା",
+  "roman": "baapa",
+  "heard": "bapa",
+  "label": "correct",
+  "why": "Latin output"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ମୋତେ ଭୋକ ଲାଗୁଛି",
+  "roman": "mote bhoka laaguchhi",
+  "heard": "ମୋତେ ଭୋକ ଲାଗୁଛି।",
+  "label": "correct",
+  "why": "trailing danda"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ପାଣି",
+  "roman": "paani",
+  "heard": "ପାଣି ପାଣି",
+  "label": "correct",
+  "why": "repetition"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଧଳା ରଙ୍ଗ",
+  "roman": "dhala ranga",
+  "heard": "କଳା ରଙ୍ଗ",
+  "label": "wrong",
+  "why": "other colour, shares one word"
+ },
+ {
+  "language": "od-IN",
+  "expected": "କୁକୁର",
+  "roman": "kukura",
+  "heard": "କୁକୁଡ଼ା",
+  "label": "wrong",
+  "why": "near-sounding other animal, hen"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଫଳ",
+  "roman": "phala",
+  "heard": "ଫୁଲ",
+  "label": "wrong",
+  "why": "minimal pair, flower"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଚାରି",
+  "roman": "chaari",
+  "heard": "7",
+  "label": "wrong",
+  "why": "different number"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ପାଞ୍ଚ",
+  "roman": "paancha",
+  "heard": "ଦଶ",
+  "label": "wrong",
+  "why": "different number word"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଆମ୍ବ",
+  "roman": "aamba",
+  "heard": "mango",
+  "label": "wrong",
+  "why": "English word instead"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ସୁପ୍ରଭାତ",
+  "roman": "suprabhaata",
+  "heard": "ଶୁଭ ରାତ୍ରି",
+  "label": "wrong",
+  "why": "other greeting"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଭାଇ",
+  "roman": "bhaai",
+  "heard": "ଭଉଣୀ",
+  "label": "wrong",
+  "why": "other family member"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଗାଈ",
+  "roman": "gaai",
+  "heard": "ଛେଳି",
+  "label": "wrong",
+  "why": "other animal"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ମୁଁ ତୁମକୁ ଭଲ ପାଏ",
+  "roman": "mun tumaku bhala paae",
+  "heard": "ଭଲ ପାଏ",
+  "label": "partial",
+  "why": "first words dropped"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଆସ ଖେଳିବା",
+  "roman": "aasa kheliba",
+  "heard": "ଖେଳିବା",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ନାଲି ରଙ୍ଗ",
+  "roman": "naali ranga",
+  "heard": "ନାଲି",
+  "label": "partial",
+  "why": "second word dropped"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ପ୍ରଜାପତି",
+  "roman": "prajaapati",
+  "heard": "ପଜାପତି",
+  "label": "partial",
+  "why": "cluster consonant dropped"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ତରଭୁଜ",
+  "roman": "tarabhuja",
+  "heard": "ତଲଭୁଜ",
+  "label": "partial",
+  "why": "r said as l"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ସୂର୍ଯ୍ୟ",
+  "roman": "soorjya",
+  "heard": "",
+  "label": "silence",
+  "why": "nothing heard"
+ },
+ {
+  "language": "od-IN",
+  "expected": "ଭାତ",
+  "roman": "bhaata",
+  "heard": "ଉମ୍",
+  "label": "silence",
+  "why": "filler only"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Hello",
+  "roman": "",
+  "heard": "hello.",
+  "label": "correct",
+  "why": "case and full stop"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Thank you",
+  "roman": "",
+  "heard": "thankyou",
+  "label": "correct",
+  "why": "words merged"
+ },
+ {
+  "language": "en-IN",
+  "expected": "How are you?",
+  "roman": "",
+  "heard": "how are you",
+  "label": "correct",
+  "why": "punctuation and case"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Good morning",
+  "roman": "",
+  "heard": "Good morning. Good morning.",
+  "label": "correct",
+  "why": "repetition"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Four",
+  "roman": "",
+  "heard": "4",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Eight",
+  "roman": "",
+  "heard": "8",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Ten",
+  "roman": "",
+  "heard": "10",
+  "label": "correct",
+  "why": "digit"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Two",
+  "roman": "",
+  "heard": "to",
+  "label": "correct",
+  "why": "homophone spelling"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Elephant",
+  "roman": "",
+  "heard": "um elephant",
+  "label": "correct",
+  "why": "leading filler"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Butterfly",
+  "roman": "",
+  "heard": "butter fly",
+  "label": "correct",
+  "why": "word split"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Grey colour",
+  "roman": "",
+  "heard": "gray color",
+  "label": "correct",
+  "why": "spelling variants"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Grandmother",
+  "roman": "",
+  "heard": "This is grandmother",
+  "label": "correct",
+  "why": "carrier sentence"
+ },
+ {
+  "language": "en-IN",
+  "expected": "I am hungry",
+  "roman": "",
+  "heard": "I'm hungry",
+  "label": "correct",
+  "why": "contraction"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Water",
+  "roman": "",
+  "heard": "water",
+  "label": "correct",
+  "why": "case only"
+ },
+ {
+  "language": "en-IN",
+  "expected": "White colour",
+  "roman": "",
+  "heard": "black colour",
+  "label": "wrong",
+  "why": "other colour, shares one word"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Sheep",
+  "roman": "",
+  "heard": "ship",
+  "label": "wrong",
+  "why": "minimal pair"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Cat",
+  "roman": "",
+  "heard": "cap",
+  "label": "wrong",
+  "why": "minimal pair"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Six",
+  "roman": "",
+  "heard": "7",
+  "label": "wrong",
+  "why": "different number"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Nine",
+  "roman": "",
+  "heard": "five",
+  "label": "wrong",
+  "why": "different number word"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Good night",
+  "roman": "",
+  "heard": "Good morning",
+  "label": "wrong",
+  "why": "other greeting, shares one word"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Brother",
+  "roman": "",
+  "heard": "mother",
+  "label": "wrong",
+  "why": "rhyming other family member"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Apple",
+  "roman": "",
+  "heard": "सेब",
+  "label": "wrong",
+  "why": "said in Hindi instead of English"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Tiger",
+  "roman": "",
+  "heard": "lion",
+  "label": "wrong",
+  "why": "other animal"
+ },
+ {
+  "language": "en-IN",
+  "expected": "I love you",
+  "roman": "",
+  "heard": "love you",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Let us play",
+  "roman": "",
+  "heard": "play",
+  "label": "partial",
+  "why": "first words dropped"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Yellow colour",
+  "roman": "",
+  "heard": "yellow",
+  "label": "partial",
+  "why": "second word dropped"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Watermelon",
+  "roman": "",
+  "heard": "water lemon",
+  "label": "partial",
+  "why": "syllables swapped"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Good morning",
+  "roman": "",
+  "heard": "morning",
+  "label": "partial",
+  "why": "first word dropped"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Banana",
+  "roman": "",
+  "heard": "",
+  "label": "silence",
+  "why": "nothing heard"
+ },
+ {
+  "language": "en-IN",
+  "expected": "Milk",
+  "roman": "",
+  "heard": "hmm",
+  "label": "silence",
+  "why": "filler only"
+ }
+]

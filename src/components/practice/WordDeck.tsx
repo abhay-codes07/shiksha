@@ -43,6 +43,7 @@ export function WordDeck({ words, translated, language, accent, finishLabel, onF
         word={translated[index]}
         language={language}
         accent={accent}
+        others={translated.filter((_, other) => other !== index).map((item) => item.native)}
       />
 
       <div className="flex justify-between gap-3">
