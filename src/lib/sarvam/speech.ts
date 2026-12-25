@@ -28,8 +28,10 @@ export type Transcript = {
  * Pass `language` when you know what the child is trying to say; leave it out to auto-detect.
  */
 export async function transcribeSpeech(audio: File, language?: LanguageCode): Promise<Transcript> {
+  // Browsers label clips "audio/webm;codecs=opus"; Sarvam accepts only the part before ";".
+  const file = new File([audio], audio.name, { type: audio.type.split(";")[0] });
   const response = await getSarvam().speechToText.transcribe({
-    file: audio,
+    file,
     model: MODELS.speechToText,
     mode: "transcribe",
     language_code: language ?? "unknown",

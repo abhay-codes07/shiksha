@@ -1,6 +1,7 @@
 import { BadRequestError, requireLanguage, requireText, route } from "@/lib/server/http";
 import { translateText } from "@/lib/sarvam/text";
 import { replyAsBuddy } from "@/lib/sarvam/tutor";
+import { fitForSpeech } from "@/lib/speakable";
 import type { BuddyMessage } from "@/types";
 
 const MAX_MESSAGES = 8;
@@ -22,7 +23,8 @@ export const POST = route(async (request) => {
       content: requireText(message.content, "messages", MAX_MESSAGE_LENGTH),
     }));
 
-  const reply = await replyAsBuddy(messages, language);
+  // The reply is spoken and sent back as history, so it must fit the limits of both routes.
+  const reply = fitForSpeech(await replyAsBuddy(messages, language));
   if (!reply) throw new Error("Mitthu had nothing to say.");
 
   const meaning = await translateText(reply, language, homeLanguage);

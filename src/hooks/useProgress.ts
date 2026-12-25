@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { createLocalStore } from "@/lib/storage";
+import { withStreak } from "@/lib/streak";
 
 export type Progress = {
   stars: number;
@@ -21,19 +22,6 @@ const EMPTY_PROGRESS: Progress = {
 };
 
 const progressStore = createLocalStore<Progress>("shiksha.progress", EMPTY_PROGRESS);
-
-function dayKey(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-/** Playing on consecutive days grows the streak; missing a day restarts it at 1. */
-function withStreak(progress: Progress): Progress {
-  const today = dayKey(new Date());
-  if (progress.lastPlayedDay === today) return progress;
-  const yesterday = dayKey(new Date(Date.now() - 24 * 60 * 60 * 1000));
-  const streak = progress.lastPlayedDay === yesterday ? progress.streak + 1 : 1;
-  return { ...progress, streak, lastPlayedDay: today };
-}
 
 export function useProgress() {
   const progress = useSyncExternalStore(

@@ -1,7 +1,7 @@
 import { requireLanguage, requireText, route } from "@/lib/server/http";
 import { synthesizeSpeech } from "@/lib/sarvam/speech";
+import { MAX_SPOKEN_LENGTH } from "@/lib/speakable";
 
-const MAX_TEXT_LENGTH = 400;
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 /**
@@ -11,7 +11,7 @@ const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
  */
 export const GET = route(async (request) => {
   const { searchParams } = new URL(request.url);
-  const text = requireText(searchParams.get("text"), "text", MAX_TEXT_LENGTH);
+  const text = requireText(searchParams.get("text"), "text", MAX_SPOKEN_LENGTH);
   const language = requireLanguage(searchParams.get("language"), "language");
 
   const audio = await synthesizeSpeech(text, language);

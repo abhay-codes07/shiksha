@@ -8,7 +8,7 @@ A voice-first playground where children learn an Indian language with word cards
 pronunciation practice, fresh stories and a talking parrot called **Mitthu** —
 powered end to end by **[Sarvam AI](https://www.sarvam.ai)**.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fabhay-codes07%2Fshiksha&env=SARVAM_API_KEY&envDescription=Your%20Sarvam%20AI%20API%20key&envLink=https%3A%2F%2Fdashboard.sarvam.ai&project-name=shiksha&repository-name=shiksha)
+
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react)
