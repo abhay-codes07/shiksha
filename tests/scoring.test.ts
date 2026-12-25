@@ -104,3 +104,8 @@ test("quiz rounds ask about different words", () => {
   const answers = buildQuizRounds(8).map((round) => round.answer);
   assert.equal(new Set(answers).size, answers.length);
 });
+
+test("spellings the live recogniser really produced still count", () => {
+  assert.equal(scoreSpeech({ expected: "മാങ്ങ", language: "ml-IN" }, "മാംഗ.").stars, 3);
+  assert.equal(scoreSpeech({ expected: "ধন্যবাদ।", language: "bn-IN" }, "ধন্যবাদ").stars, 3);
+});

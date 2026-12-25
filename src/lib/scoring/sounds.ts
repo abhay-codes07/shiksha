@@ -25,7 +25,7 @@ export const LIGHT_UNITS = new Set(["N", "H"]);
 export const VOWEL_UNITS = new Set(["a", "A", "i", "u", "e", "ai", "o", "au"]);
 
 const CONSONANTS: Record<string, string> = {
-  क: "k", ख: "kh", ग: "g", घ: "gh", ङ: "n",
+  क: "k", ख: "kh", ग: "g", घ: "gh", ङ: "ng",
   च: "c", छ: "ch", ज: "j", झ: "jh", ञ: "n",
   ट: "T", ठ: "Th", ड: "D", ढ: "Dh", ण: "n",
   त: "t", थ: "th", द: "d", ध: "dh", न: "n", ऩ: "n",
@@ -49,7 +49,7 @@ const MARKS: Record<string, string> = {
   "ः": "H",
 };
 
-const NASAL_CONSONANTS = new Set(["n", "m"]);
+const NASAL_CONSONANTS = new Set(["n", "m", "ng"]);
 const LATIN_VOWELS = new Set(["a", "e", "i", "o", "u"]);
 
 /** Move a character from any Indian script onto the matching Devanagari character. */
@@ -90,13 +90,16 @@ function indicUnits(token: string): string[] {
     // A doubled letter ("त्त") is one long sound; recognisers write it both ways.
     const doubled =
       chars[index - 1] === VIRAMA && consonant && CONSONANTS[chars[index - 2]] === consonant;
+    // A doubled "ng" ("ങ്ങ") is the exception: it is also written nasal + g ("ംഗ").
+    if (doubled && consonant === "ng") units.push("g");
     if (doubled) return;
     if (consonant) {
       // "हिन्दी" and "हिंदी": a nasal letter joined to the next consonant is just nasalisation.
       // (But "म्म" is a doubled m, not nasalisation.)
       const next = chars[index + 1] === VIRAMA ? CONSONANTS[chars[index + 2]] : undefined;
       const nasalises = NASAL_CONSONANTS.has(consonant) && next !== undefined && next !== consonant;
-      units.push(nasalises ? "N" : consonant);
+      // The "ng" letter is the same nasal sound even on its own: "রঙ" and "রং".
+      units.push(nasalises || consonant === "ng" ? "N" : consonant);
     } else if (VOWELS[char]) {
       units.push(...VOWELS[char]);
     } else if (MARKS[char]) {

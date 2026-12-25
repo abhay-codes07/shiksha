@@ -55,6 +55,13 @@ export async function teachWord(
   return { native, roman: await romanizeOnce(native, learnLanguage), meaning };
 }
 
+/** A reading far longer than its sentence is the transliterator stuck in a loop, not a reading. */
+const MAX_READING_GROWTH = 3;
+
+function sensibleReading(roman: string, native: string): string {
+  return roman.length > native.length * MAX_READING_GROWTH ? "" : roman;
+}
+
 /** Explain a line that is already in the language being learnt. */
 export async function explainLine(
   native: string,
@@ -65,5 +72,5 @@ export async function explainLine(
     romanize(native, learnLanguage),
     translateText(native, learnLanguage, homeLanguage),
   ]);
-  return { native, roman, meaning };
+  return { native, roman: sensibleReading(roman, native), meaning };
 }

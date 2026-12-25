@@ -18,7 +18,9 @@ async function ask(system: string, messages: BuddyMessage[], maxTokens: number):
     messages: [{ role: "system", content: system }, ...messages],
     temperature: 0.7,
     max_tokens: maxTokens,
-    reasoning_effort: "none",
+    // null switches the model's thinking off. Left on, it spends every token thinking and
+    // returns no reply; the SDK's types do not list null, but the API requires it.
+    reasoning_effort: null as unknown as undefined,
   });
   return response.choices[0]?.message.content?.trim() ?? "";
 }
