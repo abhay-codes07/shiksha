@@ -26,7 +26,7 @@ listening and speaking — with a talking parrot, not a textbook.
 |---|---|---|
 | **Dec 25** | Research, architecture, design system, all five activities working end to end, README | ✅ Done |
 | **Dec 26** | Test with a real Sarvam key in all 11 languages. Tune prompts, speech pace and scoring thresholds. Fix whatever real audio breaks. | ⬜ |
-| **Dec 27** | Read-along stories: highlight each word as it is spoken, using Saaras word timestamps. | ⬜ |
+| **Dec 27** | Read-along stories: each word lights up as it is spoken. New design: 3D pictures, one typeface for every script, motion throughout. | ✅ Done |
 | **Dec 28** | "Snap your textbook": photograph a page, extract it with Sarvam Vision, turn it into a lesson. | ⬜ |
 | **Dec 29** | Polish: sounds, empty and error states, phone and tablet testing. (Rate limits: done early, Dec 26.) Record the demo video. | ⬜ |
 | **Dec 30** | Deploy, make the repo public, submit before the deadline. | ⬜ |
@@ -43,8 +43,7 @@ listening and speaking — with a talking parrot, not a textbook.
 
 ## Known limits today
 
-- The Sarvam calls are written against the official SDK's types and Sarvam's documentation but
-  have **not yet been run with a real API key**.
+- Some Latin-letter readings of whole story lines come back wrong from the transliteration API.
 - Speech recognition accuracy on young children's voices is unknown until tested.
 - Without Redis, usage limits are counted per server, so a public deployment can exceed them.
 - Translating single words without context can occasionally pick the wrong sense.

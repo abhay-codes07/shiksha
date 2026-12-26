@@ -1,3 +1,5 @@
+import { SoundIcon } from "@/components/practice/SoundIcon";
+import { SpokenText } from "@/components/practice/SpokenText";
 import type { LanguageCode } from "@/lib/languages";
 import type { BuddyMessage } from "@/types";
 
@@ -9,33 +11,33 @@ export type ChatLine = BuddyMessage & {
 type ChatBubbleProps = {
   line: ChatLine;
   language: LanguageCode;
-  playing: boolean;
+  /** Playing or still loading. */
+  active: boolean;
+  spokenWord: number;
   onPlay: () => void;
 };
 
-export function ChatBubble({ line, language, playing, onPlay }: ChatBubbleProps) {
+export function ChatBubble({ line, language, active, spokenWord, onPlay }: ChatBubbleProps) {
   if (line.role === "user") {
     return (
-      <p className="max-w-[85%] self-end rounded-3xl rounded-br-md bg-grape px-5 py-3 font-display text-xl font-bold text-white animate-pop">
+      <p className="max-w-[85%] origin-bottom-right self-end rounded-3xl rounded-br-md bg-grape px-5 py-3 text-xl font-semibold text-white animate-pop">
         {line.content}
       </p>
     );
   }
 
   return (
-    <div className="max-w-[85%] self-start rounded-3xl rounded-bl-md border-2 border-line bg-white px-5 py-3 animate-pop">
-      <p className="font-display text-2xl font-bold" lang={language}>
-        {line.content}
+    <div className="max-w-[88%] origin-bottom-left self-start rounded-3xl rounded-bl-md bg-white px-5 py-4 shadow-card ring-1 ring-line/70 animate-pop">
+      <p className="text-2xl leading-snug font-bold">
+        <SpokenText text={line.content} language={language} spokenWord={active ? spokenWord : -1} />
       </p>
-      {line.meaning && <p className="mt-1 text-ink-soft">{line.meaning}</p>}
+      {line.meaning && <p className="mt-1.5 text-lg text-ink-soft">{line.meaning}</p>}
       <button
         type="button"
         onClick={onPlay}
-        className="mt-2 rounded-full bg-teal px-3 py-1 font-display text-sm font-bold text-white"
+        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-teal/10 px-4 font-bold text-teal transition duration-200 hover:bg-teal/20 active:scale-95"
       >
-        <span className={playing ? "inline-block animate-wiggle" : ""} aria-hidden>
-          {playing ? "🔊" : "🔈"}
-        </span>{" "}
+        <SoundIcon active={active} sounding={spokenWord >= 0} size={20} />
         Hear again
       </button>
     </div>

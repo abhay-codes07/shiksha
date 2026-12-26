@@ -1,90 +1,181 @@
 @import "tailwindcss";
 
-/* Design tokens: warm paper background, bold festival colours, chunky shapes. */
+/*
+ * Design tokens. A cool, quiet canvas and near-black ink keep the frame calm, so the colour on
+ * screen comes from the lesson: the 3D pictures and `accent`, the language being learnt.
+ */
 @theme inline {
-  --font-display: var(--font-baloo), "Nirmala UI", "Noto Sans", system-ui, sans-serif;
-  --font-sans: var(--font-nunito), "Nirmala UI", "Noto Sans", system-ui, sans-serif;
+  --font-sans: var(--font-latin), var(--font-devanagari), var(--font-bangla), var(--font-tamil),
+    var(--font-telugu), var(--font-kannada), var(--font-malayalam), var(--font-gujarati),
+    var(--font-gurmukhi), var(--font-odia), "Nirmala UI", "Noto Sans", system-ui, sans-serif;
 
-  --color-paper: #fff7e8;
-  --color-ink: #2b2140;
-  --color-ink-soft: #6b6280;
-  --color-line: #efe2c8;
+  --color-canvas: #f3f5fa;
+  --color-ink: #12183a;
+  --color-ink-soft: #555d80;
+  --color-line: #dfe4f0;
+  --color-accent: var(--accent);
   --color-saffron: #ff8a1f;
-  --color-saffron-dark: #d96a05;
-  --color-teal: #12b5a6;
-  --color-teal-dark: #0b8a7e;
-  --color-grape: #7c5cfc;
-  --color-grape-dark: #5a3ed6;
-  --color-rose: #ff5c8a;
-  --color-rose-dark: #d93b69;
-  --color-sun: #ffc83d;
-  --color-sun-dark: #d99e0b;
-  --color-leaf: #2fa84f;
+  --color-teal: #0b7a6f;
+  --color-grape: #5b3df5;
+  --color-rose: #d42a5b;
+  --color-leaf: #1f7a3a;
 
-  --animate-float: float 4s ease-in-out infinite;
-  --animate-pop: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-  --animate-wiggle: wiggle 0.6s ease-in-out;
-  --animate-pulse-ring: pulse-ring 1.2s ease-out infinite;
-  --animate-confetti: confetti 1.4s ease-out forwards;
+  --shadow-card: 0 1px 2px rgb(18 24 58 / 0.05), 0 12px 32px -16px rgb(18 24 58 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(18 24 58 / 0.06), 0 24px 40px -18px rgb(18 24 58 / 0.32);
+
+  --ease-spring: cubic-bezier(0.2, 1.35, 0.4, 1);
+  --ease-glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-rise: rise 0.55s var(--ease-glide) both;
+  --animate-pop: pop 0.5s var(--ease-spring) both;
+  --animate-next: slide-in 0.45s var(--ease-glide) both;
+  --animate-shake: shake 0.4s ease-in-out;
+  --animate-confetti: confetti 1.8s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+  --animate-star: star 0.7s var(--ease-spring) both;
+  --animate-ripple: ripple 1.8s ease-out infinite;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+:root {
+  --accent: #c2500a;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
 }
 
 @keyframes pop {
-  from { transform: scale(0.7); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  from { opacity: 0; transform: scale(0.86); }
 }
 
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0); }
-  25% { transform: rotate(-8deg); }
-  75% { transform: rotate(8deg); }
+/* --from is set by the deck: cards arrive from the side the child is heading towards. */
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(var(--from, 48px)); }
 }
 
-@keyframes pulse-ring {
-  from { box-shadow: 0 0 0 0 rgb(255 92 138 / 0.55); }
-  to { box-shadow: 0 0 0 22px rgb(255 92 138 / 0); }
+@keyframes shake {
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+
+@keyframes star {
+  from { opacity: 0; transform: translateY(26px) scale(0.2) rotate(-120deg); }
+}
+
+@keyframes ripple {
+  from { opacity: 0.45; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.4); }
 }
 
 @keyframes confetti {
-  from { transform: translate(0, 0) rotate(0); opacity: 1; }
-  to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; }
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  45% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--spin)); }
 }
 
-body {
-  background-color: var(--color-paper);
-  /* A soft dotted pattern, like the page of a drawing book. */
-  background-image: radial-gradient(var(--color-line) 1.5px, transparent 1.5px);
-  background-size: 26px 26px;
-  color: var(--color-ink);
-  font-family: var(--font-sans);
+@keyframes drift {
+  from { transform: translate(0, 0) rotate(var(--tilt)); }
+  to { transform: translate(var(--drift-x), var(--drift-y)) rotate(calc(var(--tilt) * -1)); }
 }
 
-h1, h2, h3 {
-  font-family: var(--font-display);
-  line-height: 1.15;
+@keyframes equalize {
+  from { transform: scaleY(0.3); }
+  to { transform: scaleY(1); }
 }
 
-button {
-  cursor: pointer;
+@keyframes sheen {
+  to { background-position: -200% 0; }
 }
 
-button:disabled {
-  cursor: not-allowed;
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    /* Anek sits high on the line in some scripts; a little room stops marks being cut off. */
+    line-height: 1.5;
+  }
+
+  h1, h2, h3 {
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /* Indian scripts join letters, so tightening them breaks the shapes. */
+  [lang]:not([lang="en"], [lang="en-IN"]) {
+    letter-spacing: 0;
+  }
+
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-grape);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 28%, white);
+  }
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-grape);
-  outline-offset: 3px;
-  border-radius: 12px;
+/* A deep panel in the colour of the language, used behind Mitthu and the drifting letters. */
+.stage {
+  background:
+    radial-gradient(120% 140% at 90% 0%, oklch(from var(--accent) calc(l + 0.12) c h), transparent 60%),
+    linear-gradient(160deg, var(--accent), oklch(from var(--accent) calc(l * 0.55) calc(c * 0.8) h));
+  color: white;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e6eaf4 25%, #f5f7fc 50%, #e6eaf4 75%) 0 0 / 200% 100%;
+  animation: sheen 1.4s linear infinite;
+}
+
+/* Mitthu. Each part turns around its own joint. */
+.mitthu * { transform-box: view-box; }
+.mitthu .lid { transform-origin: 128px 54px; animation: blink 4.6s infinite; }
+.mitthu .wing { transform-origin: 70px 92px; }
+.mitthu .jaw { transform-origin: 156px 88px; }
+.mitthu .bird { transform-origin: 112px 168px; animation: breathe 3.6s ease-in-out infinite alternate; }
+.mitthu[data-mood="cheer"] .bird { animation: hop 0.7s ease-in-out infinite alternate; }
+.mitthu[data-mood="cheer"] .wing { animation: flap 0.35s ease-in-out infinite alternate; }
+.mitthu[data-mood="think"] .bird { animation: ponder 1.5s ease-in-out infinite alternate; }
+.mitthu[data-talking="true"] .jaw { animation: talk 0.16s ease-in-out infinite alternate; }
+
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(0); }
+  96%, 98% { transform: scaleY(1); }
+}
+@keyframes breathe { to { transform: scale(1.015, 1.03); } }
+@keyframes hop { to { transform: translateY(-9px) rotate(-3deg); } }
+@keyframes flap { to { transform: rotate(24deg); } }
+@keyframes ponder { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes talk { to { transform: rotate(20deg); } }
+
+/* Moving between screens: the old one steps back quickly, the new one glides in. */
+::view-transition-old(.page) { animation: 140ms ease-in both page-out; }
+::view-transition-new(.page) { animation: 420ms var(--ease-glide) 80ms both rise; }
+::view-transition-group(.picture) { animation-duration: 480ms; animation-timing-function: var(--ease-glide); z-index: 5; }
+::view-transition-group(site-header), ::view-transition-group(site-dock) { animation: none; z-index: 10; }
+::view-transition-old(site-header), ::view-transition-old(site-dock) { display: none; }
+::view-transition-new(site-header), ::view-transition-new(site-dock) { animation: none; }
+
+@keyframes page-out {
+  to { opacity: 0; transform: scale(0.985); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *, *::before, *::after,
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }

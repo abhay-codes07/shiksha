@@ -1,8 +1,11 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import { WordDeck } from "@/components/practice/WordDeck";
+import { Art } from "@/components/ui/Art";
+import { buttonStyles } from "@/components/ui/Button";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { LoadingMascot } from "@/components/ui/LoadingMascot";
 import type { Topic } from "@/content/topics";
@@ -21,39 +24,45 @@ export function Lesson({ topic }: { topic: Topic }) {
   );
   const [quizzing, setQuizzing] = useState(false);
 
-  if (error) return <ErrorNote message={error} onRetry={retry} />;
-  if (loading || !translated) return <LoadingMascot label="Mitthu is fetching your words…" />;
-
-  if (quizzing) {
+  function content() {
+    if (error) return <ErrorNote message={error} onRetry={retry} />;
+    if (loading || !translated) return <LoadingMascot label="Mitthu is fetching your words…" />;
+    if (quizzing) {
+      return (
+        <LessonQuiz
+          topic={topic}
+          translated={translated}
+          language={profile.learnLanguage}
+          onBack={() => setQuizzing(false)}
+        />
+      );
+    }
     return (
-      <LessonQuiz
-        topic={topic}
+      <WordDeck
+        words={topic.words}
         translated={translated}
         language={profile.learnLanguage}
-        onBack={() => setQuizzing(false)}
+        accent={topic.color}
+        finishLabel="Play the quiz"
+        onFinish={() => setQuizzing(true)}
       />
     );
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <Link href="/learn" className="font-display font-bold text-ink-soft">
-          ← Topics
+      <div className="flex items-center gap-3">
+        <Link href="/learn" aria-label="All topics" className={buttonStyles("outline")}>
+          <ArrowLeft size={20} aria-hidden />
         </Link>
-        <h1 className="text-2xl font-extrabold">
-          {topic.emoji} {topic.title}
-        </h1>
+        <ViewTransition name={`topic-${topic.id}`} share="picture" default="none">
+          <span>
+            <Art emoji={topic.emoji} size={48} />
+          </span>
+        </ViewTransition>
+        <h1 className="text-2xl font-extrabold sm:text-3xl">{topic.title}</h1>
       </div>
-
-      <WordDeck
-        words={topic.words}
-        translated={translated}
-        language={profile.learnLanguage}
-        accent={topic.color}
-        finishLabel="Play the quiz 🎯"
-        onFinish={() => setQuizzing(true)}
-      />
+      {content()}
     </div>
   );
 }

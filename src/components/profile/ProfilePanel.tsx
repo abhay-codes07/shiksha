@@ -1,15 +1,16 @@
 "use client";
 
 import { LanguagePicker } from "@/components/onboarding/LanguagePicker";
+import { Art } from "@/components/ui/Art";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useProfile } from "@/hooks/useProfile";
 import { useProgress } from "@/hooks/useProgress";
 
 const BADGES = [
-  { emoji: "🌱", title: "First steps", need: "Earn 5 stars", earned: (stars: number) => stars >= 5 },
-  { emoji: "🚀", title: "Rising star", need: "Earn 25 stars", earned: (stars: number) => stars >= 25 },
-  { emoji: "🏆", title: "Language champ", need: "Earn 100 stars", earned: (stars: number) => stars >= 100 },
+  { emoji: "🌱", title: "First steps", stars: 5 },
+  { emoji: "🚀", title: "Rising star", stars: 25 },
+  { emoji: "🏆", title: "Language champ", stars: 100 },
 ];
 
 /** Change the language being learnt, see badges, or start afresh. */
@@ -25,29 +26,41 @@ export function ProfilePanel() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-3xl font-extrabold">
-        {profile.avatar} {profile.name}
-      </h1>
+      <div className="flex items-center gap-4">
+        <span className="rounded-3xl bg-white p-3 shadow-card ring-1 ring-line/70 animate-pop">
+          <Art emoji={profile.avatar} size={72} />
+        </span>
+        <h1 className="text-4xl font-extrabold">{profile.name}</h1>
+      </div>
 
-      <Card className="flex flex-col gap-3">
+      <Card>
         <h2 className="text-xl font-extrabold">My badges</h2>
-        <div className="grid grid-cols-3 gap-3 text-center">
-          {BADGES.map((badge) => {
-            const earned = badge.earned(progress.stars);
+        <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+          {BADGES.map((badge, index) => {
+            const earned = progress.stars >= badge.stars;
             return (
-              <div key={badge.title} className={earned ? "" : "opacity-40 grayscale"}>
-                <p className="text-5xl" aria-hidden>
-                  {badge.emoji}
-                </p>
-                <p className="font-display font-bold">{badge.title}</p>
-                <p className="text-sm text-ink-soft">{earned ? "Earned!" : badge.need}</p>
+              <div key={badge.title} className="flex flex-col items-center">
+                <span
+                  className={earned ? "animate-star" : "opacity-30 grayscale"}
+                  style={{ animationDelay: `${index * 120}ms` }}
+                >
+                  <Art emoji={badge.emoji} size={96} className="h-18 w-18 sm:h-24 sm:w-24" />
+                </span>
+                <p className="mt-2 leading-tight font-bold">{badge.title}</p>
+                <span className="mt-2 h-1.5 w-full max-w-28 overflow-hidden rounded-full bg-line" aria-hidden>
+                  <span
+                    className="block h-full rounded-full bg-accent transition-[width] duration-700"
+                    style={{ width: `${Math.min(100, (progress.stars / badge.stars) * 100)}%` }}
+                  />
+                </span>
+                <p className="mt-1 text-sm text-ink-soft">{earned ? "Earned!" : `Earn ${badge.stars} stars`}</p>
               </div>
             );
           })}
         </div>
       </Card>
 
-      <Card className="flex flex-col gap-3">
+      <Card className="flex flex-col gap-4">
         <h2 className="text-xl font-extrabold">I am learning</h2>
         <LanguagePicker
           value={profile.learnLanguage}
@@ -56,14 +69,14 @@ export function ProfilePanel() {
         />
       </Card>
 
-      <Card className="flex flex-col gap-2">
+      <Card className="flex flex-col gap-3">
         <h2 className="text-xl font-extrabold">For grown-ups</h2>
-        <p className="text-ink-soft">
+        <p className="max-w-prose text-ink-soft">
           Shiksha has no accounts, ads or tracking. The name, stars and progress are saved only in
           this browser. Voice clips are sent to Sarvam AI to be turned into text and are not stored
           by Shiksha.
         </p>
-        <Button variant="white" className="self-start" onClick={startOver}>
+        <Button variant="outline" className="mt-1 self-start" onClick={startOver}>
           Erase everything and start over
         </Button>
       </Card>

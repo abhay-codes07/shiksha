@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Lesson } from "@/components/learn/Lesson";
+import { Page } from "@/components/ui/Page";
 import { getTopic, TOPICS } from "@/content/topics";
 
 export function generateStaticParams() {
@@ -11,5 +12,9 @@ export default async function TopicPage({ params }: PageProps<"/learn/[topic]">)
   const topic = getTopic(topicId);
   if (!topic) notFound();
 
-  return <Lesson topic={topic} />;
+  return (
+    <Page>
+      <Lesson topic={topic} />
+    </Page>
+  );
 }

@@ -1,8 +1,10 @@
 "use client";
 
+import { ArrowRight, Check, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ListenButton } from "@/components/practice/ListenButton";
+import { Art } from "@/components/ui/Art";
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Confetti } from "@/components/ui/Confetti";
@@ -11,7 +13,7 @@ import { Stars } from "@/components/ui/Stars";
 import type { Topic } from "@/content/topics";
 import { useProgress } from "@/hooks/useProgress";
 import { useSpeaker } from "@/hooks/useSpeaker";
-import type { LanguageCode } from "@/lib/languages";
+import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { buildQuizRounds } from "@/lib/quiz";
 import type { TranslatedWord } from "@/types";
 
@@ -34,20 +36,20 @@ export function LessonQuiz({ topic, translated, language, onBack }: LessonQuizPr
   if (roundIndex >= rounds.length) {
     const earned = Math.round((correctCount / rounds.length) * 3);
     return (
-      <Card className="flex flex-col items-center gap-4 text-center">
+      <Card className="mx-auto flex w-full max-w-2xl flex-col items-center gap-4 py-10! text-center animate-rise">
         <Confetti />
-        <Mascot mood="cheer" className="animate-float" />
-        <h1 className="text-3xl font-extrabold">Lesson complete!</h1>
-        <Stars earned={earned} size="text-5xl" />
-        <p className="text-lg">
+        <Mascot mood="cheer" size={170} />
+        <h1 className="text-4xl font-extrabold">Lesson complete!</h1>
+        <Stars earned={earned} size={72} />
+        <p className="text-lg text-ink-soft">
           You got {correctCount} of {rounds.length} right.
         </p>
-        <div className="flex gap-3">
-          <Button variant="white" onClick={onBack}>
+        <div className="mt-2 flex flex-wrap justify-center gap-3">
+          <Button variant="outline" onClick={onBack}>
             See words again
           </Button>
           <Link href="/learn" className={buttonStyles()}>
-            More topics →
+            More topics <ArrowRight size={20} aria-hidden />
           </Link>
         </div>
       </Card>
@@ -72,30 +74,33 @@ export function LessonQuiz({ topic, translated, language, onBack }: LessonQuizPr
     setRoundIndex(roundIndex + 1);
   }
 
+  const playing = speaker.speaking === answerWord.native;
+
   return (
-    <Card className="flex flex-col items-center gap-5 text-center">
-      <p className="font-display font-bold text-ink-soft">
+    <Card className="mx-auto flex w-full max-w-4xl flex-col items-center gap-5 text-center">
+      <p className="font-semibold text-ink-soft">
         Question {roundIndex + 1} of {rounds.length}
       </p>
-      <h1 className="text-3xl font-extrabold">Listen! Which one is it?</h1>
+      <h2 className="text-3xl font-extrabold">Listen! Which one is it?</h2>
 
       <ListenButton
-        playing={speaker.speaking === answerWord.native}
+        active={playing}
+        sounding={playing && speaker.spokenWord >= 0}
         onClick={() => speaker.speak(answerWord.native, language)}
         label="Play the word"
       />
-      {speaker.error && <p className="font-semibold text-rose-dark">{speaker.error}</p>}
+      {speaker.error && <p className="font-semibold text-rose">{speaker.error}</p>}
 
-      <div className="grid w-full grid-cols-2 gap-3">
+      <div key={roundIndex} className="grid w-full grid-cols-2 gap-3 animate-next sm:gap-4 md:grid-cols-4">
         {round.options.map((option) => {
           const isAnswer = option === round.answer;
           const state = !answered
-            ? "border-line hover:-translate-y-1"
+            ? "ring-1 ring-line hover:-translate-y-1 hover:shadow-lift active:scale-95"
             : isAnswer
-              ? "border-leaf bg-leaf/10"
+              ? "bg-leaf/10 ring-4 ring-leaf"
               : option === picked
-                ? "border-rose bg-rose/10 animate-wiggle"
-                : "border-line opacity-50";
+                ? "bg-rose/10 ring-4 ring-rose animate-shake"
+                : "opacity-35 ring-1 ring-line";
           return (
             <button
               key={option}
@@ -103,22 +108,31 @@ export function LessonQuiz({ topic, translated, language, onBack }: LessonQuizPr
               onClick={() => pick(option)}
               disabled={answered}
               aria-label={topic.words[option].text}
-              className={`rounded-3xl border-4 bg-white p-4 text-7xl transition-transform ${state}`}
+              className={`relative flex items-center justify-center rounded-3xl bg-white p-4 transition duration-300 ease-glide sm:p-6 ${state}`}
             >
-              {topic.words[option].emoji}
+              <Art emoji={topic.words[option].emoji} size={120} className="h-24 w-24 sm:h-30 sm:w-30" />
+              {answered && (isAnswer || option === picked) && (
+                <span
+                  className={`absolute top-3 right-3 rounded-full p-1.5 text-white animate-pop ${isAnswer ? "bg-leaf" : "bg-rose"}`}
+                >
+                  {isAnswer ? <Check size={20} strokeWidth={3} aria-hidden /> : <X size={20} strokeWidth={3} aria-hidden />}
+                </span>
+              )}
             </button>
           );
         })}
       </div>
 
-      <div className="min-h-20" aria-live="polite">
+      <div className="min-h-24" aria-live="polite">
         {answered && (
-          <div className="flex flex-col items-center gap-2 animate-pop">
-            <p className="font-display text-xl font-bold">
-              {picked === round.answer ? "Yes! 🎉" : "Not quite."}{" "}
-              <span lang={language}>{answerWord.native}</span> = {answerWord.meaning}
+          <div className="flex flex-col items-center gap-3 animate-rise">
+            <p className="text-xl font-bold">
+              {picked === round.answer ? "Yes!" : "Not quite."}{" "}
+              <span lang={htmlLang(language)}>{answerWord.native}</span> = {answerWord.meaning}
             </p>
-            <Button onClick={nextRound}>Next →</Button>
+            <Button variant="ink" onClick={nextRound}>
+              Next <ArrowRight size={20} aria-hidden />
+            </Button>
           </div>
         )}
       </div>

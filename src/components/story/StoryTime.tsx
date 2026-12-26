@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { LoadingMascot } from "@/components/ui/LoadingMascot";
+import { tileClass, TilePicture, tileStyle, TileTitle } from "@/components/ui/Tile";
 import { STORY_THEMES, type StoryTheme } from "@/content/storyThemes";
 import { useProfile } from "@/hooks/useProfile";
 import { fetchStory } from "@/lib/api";
@@ -42,28 +43,26 @@ export function StoryTime() {
       <StoryReader
         story={status.story}
         language={profile.learnLanguage}
-        accent={status.theme.color}
+        theme={status.theme}
         onNewStory={() => setStatus({ step: "pick" })}
       />
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-extrabold">📖 What story shall we read?</h1>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {STORY_THEMES.map((theme) => (
+    <div className="flex flex-col gap-5">
+      <h1 className="text-3xl font-extrabold sm:text-4xl">What story shall we read?</h1>
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+        {STORY_THEMES.map((theme, index) => (
           <button
             key={theme.id}
             type="button"
             onClick={() => writeStory(theme)}
-            className="flex flex-col items-center gap-2 rounded-3xl p-5 text-white transition-transform hover:-translate-y-1 active:translate-y-1"
-            style={{ backgroundColor: theme.color, boxShadow: "0 6px 0 rgb(0 0 0 / 0.18)" }}
+            className={tileClass}
+            style={tileStyle(theme.color, index)}
           >
-            <span className="text-6xl" aria-hidden>
-              {theme.emoji}
-            </span>
-            <span className="font-display text-xl font-extrabold">{theme.title}</span>
+            <TilePicture emoji={theme.emoji} />
+            <TileTitle color={theme.color}>{theme.title}</TileTitle>
           </button>
         ))}
       </div>

@@ -26,7 +26,7 @@ powered end to end by **[Sarvam AI](https://www.sarvam.ai)**.
   <img src="docs/screenshots/story.png" width="19%" alt="Story time" />
 </p>
 
-<p align="center"><sub>Screens captured with sample lesson content.</sub></p>
+<p align="center"><sub>Real screens, with lessons and a story from Sarvam.</sub></p>
 
 ---
 
@@ -48,7 +48,7 @@ away in the language they already know.
 | 🔤 | **Learn words** | 64 everyday words in 8 topics. See the picture, hear the word, say it back. | Mayura · Transliterate · Bulbul |
 | 🎤 | **Speak up** | Say a word aloud and earn up to three stars for how close you were. | Saaras |
 | 🎯 | **Listening quiz** | Hear a word and tap the right picture. | Bulbul |
-| 📖 | **Story time** | A brand-new five-line story every time, read aloud line by line. | Sarvam-105B · Mayura · Bulbul |
+| 📖 | **Story time** | A brand-new five-line story every time, read aloud with each word lit up as it is spoken. | Sarvam-105B · Mayura · Bulbul |
 | 🦜 | **Chat with Mitthu** | A spoken conversation with a parrot who only answers in the new language. Reply in that language for a bonus star. | Saaras · Sarvam-105B · Mayura · Bulbul |
 | ⭐ | **Stars, streaks, badges** | Gentle rewards that bring a child back the next day. | — |
 
@@ -169,14 +169,15 @@ src/
 │   │   ├── story/            POST  theme → story
 │   │   └── buddy/            POST  conversation → Mitthu's reply
 │   ├── learn/ · speak/ · story/ · buddy/ · me/
-│   ├── layout.tsx            Fonts and the app shell
+│   ├── layout.tsx            The app shell
+│   ├── fonts.ts              One typeface for all eleven languages
 │   └── globals.css           Design tokens and animations
 │
 ├── components/               One folder per screen
-│   ├── ui/                   Button, Card, Mascot, Stars, Confetti …
+│   ├── ui/                   Button, Card, Mascot, LetterField, Stars …
 │   ├── layout/               AppShell, Header, NavBar
 │   ├── onboarding/           Name and language pickers
-│   ├── practice/             PracticeCard, WordDeck, MicButton, ListenButton
+│   ├── practice/             PracticeCard, WordDeck, MicButton, SpokenText …
 │   ├── learn/ · speak/ · story/ · buddy/ · home/ · profile/
 │
 ├── hooks/                    Browser behaviour, reusable across screens
@@ -197,20 +198,22 @@ src/
 │   ├── api.ts                Browser helpers for calling our own routes
 │   ├── scoring.ts            Pronunciation score (pure, unit-tested)
 │   ├── quiz.ts               Quiz round builder (pure, unit-tested)
+│   ├── readAlong.ts          Which word is being spoken now (pure, unit-tested)
 │   ├── languages.ts          The 11 supported languages
 │   └── storage.ts            A tiny localStorage store
 │
 ├── content/                  The curriculum as plain data
 │   ├── topics.ts             8 topics × 8 words
-│   └── storyThemes.ts
+│   ├── storyThemes.ts
+│   └── art.ts                Every picture the app needs
 └── types/                    Shapes shared by server and browser
 ```
 
 ## Design decisions
 
 - **Curriculum as data, translation at runtime.** `content/topics.ts` is a list of English
-  words with emoji. Adding a topic is a few lines; adding a language is one entry in
-  `languages.ts`.
+  words with an emoji, which `scripts/fetch-art.ts` turns into a 3D picture. Adding a topic is a
+  few lines; adding a language is one entry in `languages.ts`, plus its font in `app/fonts.ts`.
 - **One Sarvam boundary.** Everything under `lib/sarvam` is marked `server-only`, so the API
   key cannot be bundled into browser code by mistake. Model names live in one constant.
 - **Pay for a word once.** `/api/speak` is a cacheable `GET`, so a CDN serves the same audio to
@@ -228,7 +231,13 @@ src/
   the chat model carries the same child-safety rules, and Mitthu is told never to ask for
   personal details. The child's name stays on the device and is not sent to any API.
   Rate limiting keeps only a hashed IP address, which expires within ten minutes.
-- **Built for small hands.** Large tap targets, a five-item bottom bar, emoji instead of menus,
+- **The scripts are the artwork.** Each language brings its own colour and its own drifting letters,
+  and one typeface family, Anek, is drawn for all ten Indian scripts and Latin. The child's voice
+  draws the ring around the microphone.
+- **Read-along for free.** Bulbul returns no word timings, so `readAlong.ts` works them out from the
+  beats in each word. Against Saaras word timestamps on seven lines in six languages, every word
+  lit up within a third of a second of being spoken.
+- **Built for small hands.** Large tap targets, a five-item bottom bar, pictures instead of menus,
   visible focus rings, `lang` attributes for screen readers, and reduced-motion support.
 
 ## Run it locally
@@ -248,13 +257,14 @@ npm run dev                    # http://localhost:3000
 |---|---|
 | `npm run dev` | Start the development server |
 | `npm run build` | Production build |
-| `npm test` | Unit tests for scoring, quizzes, streaks and usage limits |
+| `npm test` | Unit tests for scoring, quizzes, streaks, read-along and usage limits |
+| `node scripts/fetch-art.ts` | Fetch the pictures for any new words |
 | `npm run lint` | ESLint |
 
-## Deploy in one click
+## Deploy
 
-Press **Deploy with Vercel** at the top of this page, paste your `SARVAM_API_KEY` when asked,
-and the app is live. That single environment variable is the only one required.
+Import the repository in [Vercel](https://vercel.com/new), add your `SARVAM_API_KEY`, and the app
+is live. That single environment variable is the only one required.
 
 A deployed copy spends your Sarvam credits whenever anyone uses it. Before sharing a public link:
 
@@ -281,10 +291,12 @@ limit gets a `429` with a `Retry-After` header. `/api/words` accepts only words 
 ## What's next
 
 See [`docs/PLAN.md`](docs/PLAN.md) for the build plan and [`docs/RESEARCH.md`](docs/RESEARCH.md)
-for the research behind it. Next up: word-by-word read-along highlighting using Saaras word
-timestamps, a "snap your textbook" mode with Sarvam Vision, and offline lesson packs.
+for the research behind it. Next up: a "snap your textbook" mode with Sarvam Vision, and offline lesson packs.
 
 ---
+
+Pictures: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT). Icons:
+[Lucide](https://lucide.dev) (ISC). Type: [Anek](https://github.com/EkType/Anek) by Ek Type (OFL).
 
 <div align="center">
 Built for the Sarvam AI Year-End Hackathon · Made with ❤️ for every child who thinks in more than one language.

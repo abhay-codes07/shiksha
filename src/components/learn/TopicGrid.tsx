@@ -1,6 +1,9 @@
 "use client";
 
+import { Check } from "lucide-react";
 import Link from "next/link";
+import { ViewTransition } from "react";
+import { tileClass, TilePicture, tileStyle, TileTitle } from "@/components/ui/Tile";
 import { TOPICS } from "@/content/topics";
 import { useProfile } from "@/hooks/useProfile";
 import { useProgress } from "@/hooks/useProgress";
@@ -11,26 +14,41 @@ export function TopicGrid() {
   const { progress } = useProgress();
 
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-      {TOPICS.map((topic) => {
+    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      {TOPICS.map((topic, index) => {
+        const total = topic.words.length;
         const learned = topic.words.filter((word) =>
           progress.learnedWords.includes(`${profile.learnLanguage}:${word.id}`),
         ).length;
-        const complete = learned === topic.words.length;
 
         return (
           <Link
             key={topic.id}
             href={`/learn/${topic.id}`}
-            className="flex flex-col items-center gap-2 rounded-3xl p-5 text-center text-white transition-transform hover:-translate-y-1 active:translate-y-1"
-            style={{ backgroundColor: topic.color, boxShadow: "0 6px 0 rgb(0 0 0 / 0.18)" }}
+            className={tileClass}
+            style={tileStyle(topic.color, index)}
           >
-            <span className="text-6xl" aria-hidden>
-              {topic.emoji}
-            </span>
-            <span className="font-display text-xl font-extrabold">{topic.title}</span>
-            <span className="rounded-full bg-white/25 px-3 py-0.5 text-sm font-bold">
-              {complete ? "✅ Done" : `${learned}/${topic.words.length} words`}
+            {/* The picture flies from here into the lesson's title. */}
+            <ViewTransition name={`topic-${topic.id}`} share="picture" default="none">
+              <span className="self-end">
+                <TilePicture emoji={topic.emoji} />
+              </span>
+            </ViewTransition>
+            <TileTitle color={topic.color}>{topic.title}</TileTitle>
+            <span className="mt-2 flex w-full items-center gap-2 text-sm font-semibold text-ink-soft">
+              <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white">
+                <span
+                  className="block h-full rounded-full transition-[width] duration-700"
+                  style={{ width: `${(learned / total) * 100}%`, backgroundColor: topic.color }}
+                />
+              </span>
+              {learned === total ? (
+                <Check size={18} strokeWidth={3} style={{ color: topic.color }} aria-label="All words learnt" />
+              ) : (
+                <span aria-label={`${learned} of ${total} words learnt`}>
+                  {learned}/{total}
+                </span>
+              )}
             </span>
           </Link>
         );

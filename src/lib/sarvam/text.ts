@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import type { LanguageCode } from "@/lib/languages";
+import { tidyTranslation } from "@/lib/tidy";
 import type { TranslatedWord } from "@/types";
 import { getSarvam, MODELS } from "./client";
 
@@ -17,7 +18,7 @@ export async function translateText(
     target_language_code: to,
     model: MODELS.translate,
   });
-  return response.translated_text.trim();
+  return tidyTranslation(response.translated_text);
 }
 
 /** Write Indian-language text in Latin letters, e.g. "नमस्ते" → "namaste". */

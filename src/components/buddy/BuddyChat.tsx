@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MicButton } from "@/components/practice/MicButton";
+import { Art } from "@/components/ui/Art";
+import { LetterField } from "@/components/ui/LetterField";
 import { Mascot } from "@/components/ui/Mascot";
 import { useProfile } from "@/hooks/useProfile";
 import { useProgress } from "@/hooks/useProgress";
@@ -28,7 +30,14 @@ export function BuddyChat() {
   const [error, setError] = useState<string | null>(null);
   const [praise, setPraise] = useState(false);
 
+  const endRef = useRef<HTMLDivElement>(null);
+
   const language = getLanguage(profile.learnLanguage);
+
+  // Keep the newest message in view as the conversation grows.
+  useEffect(() => {
+    if (lines.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [lines.length, thinking]);
 
   /** `bonus` is true when the child answered in the language they are learning. */
   async function send(text: string, bonus = false) {
@@ -77,28 +86,37 @@ export function BuddyChat() {
 
   const problem = error ?? recorder.error ?? speaker.error;
 
+  const talking = speaker.spokenWord >= 0;
+
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <Mascot size={90} mood={thinking ? "think" : speaker.speaking ? "cheer" : "happy"} />
-        <div>
-          <h1 className="text-3xl font-extrabold">Chat with Mitthu</h1>
-          <p className="text-ink-soft">
-            Mitthu talks in {language.name}. Speak in any way you can — Mitthu will help!
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+      <section className="stage relative flex items-end gap-3 overflow-hidden rounded-3xl px-5 pt-5 shadow-lift sm:gap-6 sm:px-8">
+        <LetterField letters={language.letters} />
+        <Mascot
+          size={170}
+          className="relative -mb-3 h-28 w-28 sm:h-42 sm:w-42"
+          mood={thinking ? "think" : "happy"}
+          talking={talking}
+        />
+        <div className="relative self-center pb-5">
+          <h1 className="text-2xl font-extrabold sm:text-4xl">Chat with Mitthu</h1>
+          <p className="mt-1 leading-snug text-white/85 sm:text-lg">
+            Mitthu talks in {language.name}. Speak in any way you can.
           </p>
         </div>
-      </div>
+      </section>
 
-      <div className="flex min-h-48 flex-col gap-3" aria-live="polite">
+      <div className="flex min-h-40 flex-col gap-3" aria-live="polite">
         {lines.length === 0 && (
-          <div className="flex flex-wrap gap-2">
-            {STARTERS.map((starter) => (
+          <div className="flex flex-wrap gap-2.5">
+            {STARTERS.map((starter, index) => (
               <button
                 key={starter}
                 type="button"
                 onClick={() => send(starter)}
                 disabled={thinking}
-                className="rounded-full border-2 border-line bg-white px-4 py-2 font-display font-bold transition-transform hover:-translate-y-0.5"
+                style={{ animationDelay: `${index * 60}ms` }}
+                className="min-h-12 rounded-full bg-white px-5 font-semibold ring-1 ring-line transition duration-200 animate-rise hover:ring-ink-soft active:scale-95 disabled:opacity-40"
               >
                 {starter}
               </button>
@@ -110,27 +128,50 @@ export function BuddyChat() {
             key={index}
             line={line}
             language={profile.learnLanguage}
-            playing={speaker.speaking === line.content}
+            active={speaker.speaking === line.content}
+            spokenWord={speaker.spokenWord}
             onPlay={() => speaker.speak(line.content, profile.learnLanguage)}
           />
         ))}
         {praise && !thinking && (
-          <p className="self-end font-display font-bold text-leaf animate-pop">
-            🌟 You spoke in {language.name}! Bonus star!
+          <p className="flex items-center gap-2 self-end font-bold text-leaf animate-pop">
+            <Art emoji="⭐" size={26} /> You spoke in {language.name}! Bonus star!
           </p>
         )}
-        {thinking && <p className="font-display font-bold text-ink-soft">Mitthu is thinking… 💭</p>}
-        {problem && <p className="font-semibold text-rose-dark">{problem}</p>}
+        {thinking && <TypingDots />}
+        {problem && <p className="font-semibold text-rose">{problem}</p>}
+        <div ref={endRef} className="scroll-mb-72" />
       </div>
 
-      <div className="sticky bottom-28 flex justify-center">
-        <MicButton
-          recording={recorder.recording}
-          busy={thinking}
-          onStart={startListening}
-          onStop={recorder.stop}
-        />
+      <div className="pointer-events-none sticky bottom-28 z-10 flex justify-center">
+        <div className="pointer-events-auto rounded-[2rem] bg-canvas/90 px-6 pt-4 pb-2 backdrop-blur">
+          <MicButton
+            stream={recorder.stream}
+            busy={thinking}
+            busyLabel="Mitthu is thinking…"
+            onStart={startListening}
+            onStop={recorder.stop}
+          />
+        </div>
       </div>
+    </div>
+  );
+}
+
+function TypingDots() {
+  return (
+    <div
+      className="flex gap-1.5 self-start rounded-3xl rounded-bl-md bg-white px-5 py-5 ring-1 ring-line/70 animate-pop"
+      role="status"
+      aria-label="Mitthu is thinking"
+    >
+      {[0, 1, 2].map((dot) => (
+        <span
+          key={dot}
+          className="h-2.5 w-2.5 rounded-full bg-ink-soft"
+          style={{ animation: `equalize 0.5s ease-in-out ${dot * 0.15}s infinite alternate` }}
+        />
+      ))}
     </div>
   );
 }

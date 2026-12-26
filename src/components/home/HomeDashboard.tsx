@@ -1,18 +1,24 @@
 "use client";
 
+import { ArrowRight, BookOpen, Flame, Languages } from "lucide-react";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
+import type { ReactNode } from "react";
+import { Art } from "@/components/ui/Art";
+import { buttonStyles } from "@/components/ui/Button";
+import { CountUp } from "@/components/ui/CountUp";
+import { LetterField } from "@/components/ui/LetterField";
 import { Mascot } from "@/components/ui/Mascot";
-import { ALL_WORDS } from "@/content/topics";
+import { ALL_WORDS, TOPICS } from "@/content/topics";
 import { useProfile } from "@/hooks/useProfile";
 import { useProgress } from "@/hooks/useProgress";
-import { getLanguage } from "@/lib/languages";
+import { getLanguage, htmlLang } from "@/lib/languages";
+import { tint } from "@/lib/tint";
 
 const ACTIVITIES = [
-  { href: "/learn", title: "Learn words", note: "See it, hear it, say it", emoji: "🔤", color: "#FF8A1F" },
-  { href: "/speak", title: "Speak up", note: "Earn stars with your voice", emoji: "🎤", color: "#7C5CFC" },
-  { href: "/story", title: "Story time", note: "A new story every time", emoji: "📖", color: "#12B5A6" },
-  { href: "/buddy", title: "Chat with Mitthu", note: "Talk to your parrot friend", emoji: "🦜", color: "#FF5C8A" },
+  { href: "/learn", title: "Learn words", note: "See it, hear it, say it", emoji: "🔤", color: "#C2500A" },
+  { href: "/speak", title: "Speak up", note: "Earn stars with your voice", emoji: "🎤", color: "#5B3DF5" },
+  { href: "/story", title: "Story time", note: "A new story every time", emoji: "📖", color: "#0B7A6F" },
+  { href: "/buddy", title: "Chat with Mitthu", note: "Talk to your parrot friend", emoji: "🦜", color: "#1F7A3A" },
 ];
 
 export function HomeDashboard() {
@@ -20,48 +26,64 @@ export function HomeDashboard() {
   const { progress } = useProgress();
   const language = getLanguage(profile.learnLanguage);
 
-  const learned = progress.learnedWords.filter((key) =>
-    key.startsWith(`${profile.learnLanguage}:`),
-  ).length;
+  const isLearned = (wordId: string) =>
+    progress.learnedWords.includes(`${profile.learnLanguage}:${wordId}`);
+  const learned = ALL_WORDS.filter((word) => isLearned(word.id)).length;
+  const nextTopic =
+    TOPICS.find((topic) => topic.words.some((word) => !isLearned(word.id))) ?? TOPICS[0];
 
   return (
-    <div className="flex flex-col gap-5">
-      <Card className="flex items-center gap-4">
-        <Mascot size={110} className="shrink-0 animate-float" />
-        <div>
-          <p className="font-display text-xl font-bold" style={{ color: language.color }}>
-            {language.hello}!
-          </p>
-          <h1 className="text-3xl font-extrabold">
-            Hi {profile.name} {profile.avatar}
-          </h1>
-          <p className="text-ink-soft">
-            Ready to learn {language.name} ({language.nativeName}) today?
-          </p>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <section className="stage relative overflow-hidden rounded-3xl p-6 shadow-lift sm:px-10 sm:py-7">
+        <LetterField letters={language.letters} />
+        <div className="relative flex items-end justify-between gap-2">
+          <div className="relative z-10 animate-rise">
+            <p className="text-4xl font-extrabold sm:text-6xl" lang={htmlLang(language.code)}>
+              {language.hello}!
+            </p>
+            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Hi {profile.name}</h1>
+            <p className="mt-1 text-lg text-white/85">Ready to learn {language.name} today?</p>
+            <Link href={`/learn/${nextTopic.id}`} className={`mt-5 ${buttonStyles("primary", "lg")}`}>
+              {learned > 0 ? "Keep learning" : "Start learning"} <ArrowRight aria-hidden />
+            </Link>
+          </div>
+          <Mascot size={220} className="-ml-8 -mr-4 h-32 w-32 self-center sm:mr-6 sm:h-52 sm:w-52" />
         </div>
-      </Card>
+      </section>
 
-      <div className="grid grid-cols-3 gap-3 text-center">
-        <Stat emoji="📚" value={`${learned}/${ALL_WORDS.length}`} label="Words learnt" />
-        <Stat emoji="📖" value={progress.storiesRead} label="Stories read" />
-        <Stat emoji="🔥" value={progress.streak} label="Day streak" />
-      </div>
+      <dl className="grid grid-cols-3 divide-x divide-line rounded-3xl bg-white py-3.5 shadow-card ring-1 ring-line/70">
+        <Stat label="Words learnt" icon={<Languages size={20} aria-hidden />}>
+          <CountUp value={learned} />
+          <span className="text-base font-semibold text-ink-soft">/{ALL_WORDS.length}</span>
+        </Stat>
+        <Stat label="Stories read" icon={<BookOpen size={20} aria-hidden />}>
+          <CountUp value={progress.storiesRead} />
+        </Stat>
+        <Stat label="Day streak" icon={<Flame size={20} aria-hidden />}>
+          <CountUp value={progress.streak} />
+        </Stat>
+      </dl>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {ACTIVITIES.map((activity) => (
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        {ACTIVITIES.map((activity, index) => (
           <Link
             key={activity.href}
             href={activity.href}
-            className="flex items-center gap-4 rounded-3xl p-5 text-white transition-transform hover:-translate-y-1 active:translate-y-1"
-            style={{ backgroundColor: activity.color, boxShadow: "0 6px 0 rgb(0 0 0 / 0.18)" }}
+            className="group flex flex-col rounded-3xl p-4 transition duration-300 ease-glide animate-rise hover:-translate-y-1 hover:shadow-lift active:scale-[0.97] sm:p-5"
+            style={{
+              backgroundColor: tint(activity.color),
+              animationDelay: `${index * 70}ms`,
+            }}
           >
-            <span className="text-6xl" aria-hidden>
-              {activity.emoji}
+            <Art
+              emoji={activity.emoji}
+              size={104}
+              className="h-20 w-20 self-end transition-transform duration-500 ease-spring group-hover:scale-115 group-hover:-rotate-6 sm:h-26 sm:w-26"
+            />
+            <span className="mt-4 text-xl leading-tight font-extrabold sm:text-2xl" style={{ color: activity.color }}>
+              {activity.title}
             </span>
-            <span>
-              <span className="block font-display text-2xl font-extrabold">{activity.title}</span>
-              <span className="font-semibold opacity-90">{activity.note}</span>
-            </span>
+            <span className="mt-1 leading-snug text-ink-soft">{activity.note}</span>
           </Link>
         ))}
       </div>
@@ -69,14 +91,14 @@ export function HomeDashboard() {
   );
 }
 
-function Stat({ emoji, value, label }: { emoji: string; value: string | number; label: string }) {
+function Stat({ label, icon, children }: { label: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <div className="rounded-3xl border-2 border-line bg-white p-3">
-      <p className="text-3xl" aria-hidden>
-        {emoji}
-      </p>
-      <p className="font-display text-2xl font-extrabold">{value}</p>
-      <p className="text-sm font-semibold text-ink-soft">{label}</p>
+    <div className="flex flex-col items-center gap-0.5 px-2 text-center">
+      <dt className="order-2 flex items-center gap-1.5 text-sm font-medium text-ink-soft sm:text-base">
+        <span className="hidden text-accent sm:inline">{icon}</span>
+        {label}
+      </dt>
+      <dd className="text-3xl font-extrabold">{children}</dd>
     </div>
   );
 }

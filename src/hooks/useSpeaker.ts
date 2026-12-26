@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchSpeech } from "@/lib/api";
 import type { LanguageCode } from "@/lib/languages";
+import { wordAt, wordStarts } from "@/lib/readAlong";
 
 /** Audio already fetched this session, so repeating a word is instant and free. */
 const audioCache = new Map<string, string>();
@@ -10,6 +11,7 @@ const audioCache = new Map<string, string>();
 /**
  * Speaks text aloud in any supported language.
  * `speaking` holds the text currently being played (or loading), so a button can show it.
+ * `spokenWord` is the position of the word being said right now, or -1 when there is no sound.
  */
 export function useSpeaker() {
   const playerRef = useRef<HTMLAudioElement | null>(null);
@@ -17,6 +19,7 @@ export function useSpeaker() {
   const requestRef = useRef(0);
   const mountedRef = useRef(false);
   const [speaking, setSpeaking] = useState<string | null>(null);
+  const [spokenWord, setSpokenWord] = useState(-1);
   const [error, setError] = useState<string | null>(null);
 
   const stop = useCallback(() => {
@@ -24,6 +27,7 @@ export function useSpeaker() {
     playerRef.current?.pause();
     playerRef.current = null;
     setSpeaking(null);
+    setSpokenWord(-1);
   }, []);
 
   const speak = useCallback(
@@ -44,6 +48,13 @@ export function useSpeaker() {
         if (request !== requestRef.current) return;
         const player = new Audio(url);
         playerRef.current = player;
+        const starts = wordStarts(text);
+        const follow = () => {
+          if (request !== requestRef.current || player.ended) return;
+          setSpokenWord(wordAt(starts, player.currentTime / player.duration));
+          requestAnimationFrame(follow);
+        };
+        player.onplaying = follow;
         await new Promise<void>((resolve, reject) => {
           player.onended = () => resolve();
           player.onpause = () => resolve();
@@ -54,7 +65,10 @@ export function useSpeaker() {
         if (request !== requestRef.current) return;
         setError(cause instanceof Error ? cause.message : "Could not play the sound.");
       } finally {
-        if (request === requestRef.current) setSpeaking(null);
+        if (request === requestRef.current) {
+          setSpeaking(null);
+          setSpokenWord(-1);
+        }
       }
     },
     [stop],
@@ -68,5 +82,5 @@ export function useSpeaker() {
     };
   }, [stop]);
 
-  return { speak, stop, speaking, error };
+  return { speak, stop, speaking, spokenWord, error };
 }

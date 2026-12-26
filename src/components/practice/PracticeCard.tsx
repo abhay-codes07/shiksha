@@ -1,15 +1,19 @@
 "use client";
 
+import { Art } from "@/components/ui/Art";
 import { Card } from "@/components/ui/Card";
 import { Confetti } from "@/components/ui/Confetti";
 import { Stars } from "@/components/ui/Stars";
 import { useProgress } from "@/hooks/useProgress";
 import { useSayIt } from "@/hooks/useSayIt";
 import { useSpeaker } from "@/hooks/useSpeaker";
-import type { LanguageCode } from "@/lib/languages";
+import { htmlLang, type LanguageCode } from "@/lib/languages";
+import { splitWords } from "@/lib/readAlong";
+import { tint } from "@/lib/tint";
 import type { TranslatedWord } from "@/types";
 import { ListenButton } from "./ListenButton";
 import { MicButton } from "./MicButton";
+import { SpokenText } from "./SpokenText";
 
 type PracticeCardProps = {
   /** Unique per word and language, e.g. "hi-IN:animals-3". */
@@ -36,6 +40,8 @@ export function PracticeCard({
   const { addStars, markWordLearned } = useProgress();
 
   function handleRecord() {
+    // Mitthu must not be talking into the child's recording.
+    speaker.stop();
     sayIt.start({ expected: word.native, roman: word.roman, others }, (scored) => {
       addStars(scored.stars);
       if (scored.stars >= 2) markWordLearned(wordKey);
@@ -44,51 +50,66 @@ export function PracticeCard({
 
   const problem = sayIt.error ?? speaker.error;
 
+  const playing = speaker.speaking === word.native;
+  // Some languages build very long words; those are set smaller so they stay on one line.
+  const longestWord = Math.max(...splitWords(word.native).map((part) => part.length));
+  const wordSize = longestWord > 9 ? "text-3xl md:text-4xl" : "text-5xl md:text-6xl";
+
   return (
-    <Card className="flex flex-col items-center gap-4 text-center animate-pop">
+    <Card className="overflow-hidden p-0! sm:p-0!">
       {sayIt.result?.stars === 3 && <Confetti />}
 
-      <div
-        className="flex h-36 w-36 items-center justify-center rounded-full text-8xl"
-        style={{ backgroundColor: `${accent}22` }}
-        aria-hidden
-      >
-        {emoji}
-      </div>
-
-      <div>
-        <p className="font-display text-5xl font-extrabold" style={{ color: accent }} lang={language}>
-          {word.native}
-        </p>
-        <p className="mt-1 text-xl font-semibold text-ink-soft">{word.roman}</p>
-        <p className="mt-1 text-lg">{word.meaning}</p>
-      </div>
-
-      <ListenButton
-        playing={speaker.speaking === word.native}
-        onClick={() => speaker.speak(word.native, language)}
-      />
-
-      <MicButton
-        recording={sayIt.recording}
-        busy={sayIt.checking}
-        onStart={handleRecord}
-        onStop={sayIt.stop}
-      />
-
-      <div className="min-h-24" aria-live="polite">
-        {sayIt.result && (
-          <div className="flex flex-col items-center gap-1">
-            <Stars earned={sayIt.result.stars} />
-            <p className="font-display text-xl font-bold">{sayIt.result.message}</p>
-            {sayIt.result.heard && (
-              <p className="text-sm text-ink-soft">
-                I heard: <span lang={language}>{sayIt.result.heard}</span>
-              </p>
-            )}
+      <div className="grid md:grid-cols-2">
+        <div
+          className="flex min-w-0 flex-col items-center justify-center gap-2 px-5 py-4 text-center md:min-h-116 md:gap-6 md:py-10"
+          style={{ backgroundColor: tint(accent) }}
+        >
+          <Art emoji={emoji} size={208} className="h-28 w-28 drop-shadow-xl animate-pop md:h-52 md:w-52" />
+          <div>
+            <p className={`leading-tight font-extrabold wrap-anywhere ${wordSize}`} style={{ color: accent }}>
+              <SpokenText
+                text={word.native}
+                language={language}
+                spokenWord={playing ? speaker.spokenWord : -1}
+              />
+            </p>
+            <p className="mt-1 text-xl font-medium text-ink-soft">{word.roman}</p>
+            <p className="mt-1 text-2xl font-bold">{word.meaning}</p>
           </div>
-        )}
-        {problem && <p className="font-semibold text-rose-dark">{problem}</p>}
+        </div>
+
+        <div className="flex flex-col items-center justify-center gap-2 px-5 pt-5 pb-3 text-center md:gap-6 md:py-6">
+          {/* Side by side on a phone, so the stars land above the bottom bar. */}
+          <div className="flex w-full items-center justify-evenly md:flex-col md:gap-8">
+            <ListenButton
+              active={playing}
+              sounding={playing && speaker.spokenWord >= 0}
+              onClick={() => speaker.speak(word.native, language)}
+            />
+
+            <MicButton
+              stream={sayIt.stream}
+              busy={sayIt.checking}
+              onStart={handleRecord}
+              onStop={sayIt.stop}
+            />
+          </div>
+
+          <div className="flex min-h-30 items-center" aria-live="polite">
+            {sayIt.result && (
+              <div className="flex flex-col items-center gap-1">
+                <Stars earned={sayIt.result.stars} />
+                <p className="text-xl font-bold">{sayIt.result.message}</p>
+                {sayIt.result.heard && (
+                  <p className="text-ink-soft">
+                    I heard: <span lang={htmlLang(language)}>{sayIt.result.heard}</span>
+                  </p>
+                )}
+              </div>
+            )}
+            {problem && <p className="font-semibold text-rose">{problem}</p>}
+          </div>
+        </div>
       </div>
     </Card>
   );

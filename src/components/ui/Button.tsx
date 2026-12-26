@@ -1,25 +1,23 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "saffron" | "teal" | "grape" | "rose" | "sun" | "white";
+type Variant = "primary" | "teal" | "ink" | "outline";
 type Size = "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  saffron: "bg-saffron text-white shadow-[0_5px_0_var(--color-saffron-dark)]",
-  teal: "bg-teal text-white shadow-[0_5px_0_var(--color-teal-dark)]",
-  grape: "bg-grape text-white shadow-[0_5px_0_var(--color-grape-dark)]",
-  rose: "bg-rose text-white shadow-[0_5px_0_var(--color-rose-dark)]",
-  sun: "bg-sun text-ink shadow-[0_5px_0_var(--color-sun-dark)]",
-  white: "bg-white text-ink border-2 border-line shadow-[0_5px_0_var(--color-line)]",
+  primary: "bg-saffron text-ink hover:bg-[#ff9a3d]",
+  teal: "bg-teal text-white hover:bg-[#096a61]",
+  ink: "bg-ink text-white hover:bg-[#20284f]",
+  outline: "bg-white text-ink ring-1 ring-inset ring-line hover:ring-ink-soft",
 };
 
 const SIZES: Record<Size, string> = {
-  md: "px-5 py-2.5 text-base",
-  lg: "px-8 py-4 text-xl",
+  md: "min-h-12 px-5 text-base",
+  lg: "min-h-15 px-5 sm:px-7 text-xl",
 };
 
-/** The chunky button look, for use on links that should look like buttons. */
-export function buttonStyles(variant: Variant = "saffron", size: Size = "md"): string {
-  return `inline-flex items-center justify-center gap-2 rounded-2xl font-display font-bold transition-transform active:translate-y-1 active:shadow-none disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]}`;
+/** The button look, for use on links that should look like buttons. */
+export function buttonStyles(variant: Variant = "primary", size: Size = "md"): string {
+  return `inline-flex items-center justify-center gap-2.5 rounded-2xl font-bold whitespace-nowrap transition duration-200 ease-glide active:scale-[0.96] disabled:pointer-events-none disabled:opacity-40 ${VARIANTS[variant]} ${SIZES[size]}`;
 }
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -27,9 +25,8 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: Size;
 };
 
-/** A chunky, pressable button: it sinks into its shadow when tapped. */
 export function Button({
-  variant = "saffron",
+  variant = "primary",
   size = "md",
   className = "",
   type = "button",

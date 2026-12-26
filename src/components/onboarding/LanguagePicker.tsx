@@ -1,4 +1,5 @@
-import { LANGUAGES, type LanguageCode } from "@/lib/languages";
+import { Check } from "lucide-react";
+import { htmlLang, LANGUAGES, type LanguageCode } from "@/lib/languages";
 
 type LanguagePickerProps = {
   value: LanguageCode;
@@ -9,8 +10,8 @@ type LanguagePickerProps = {
 /** A grid of language tiles, each greeting the child in its own script. */
 export function LanguagePicker({ value, onChange, exclude }: LanguagePickerProps) {
   return (
-    <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Language">
-      {LANGUAGES.filter((language) => language.code !== exclude).map((language) => {
+    <div className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label="Language">
+      {LANGUAGES.filter((language) => language.code !== exclude).map((language, index) => {
         const selected = language.code === value;
         return (
           <button
@@ -19,16 +20,20 @@ export function LanguagePicker({ value, onChange, exclude }: LanguagePickerProps
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(language.code)}
-            className={`rounded-2xl border-2 bg-white p-3 text-left transition-transform hover:-translate-y-0.5 ${
-              selected ? "scale-[1.03] border-ink shadow-[0_5px_0_var(--color-ink)]" : "border-line"
+            style={{ color: selected ? "#fff" : language.color, backgroundColor: selected ? language.color : "#fff", animationDelay: `${index * 30}ms` }}
+            className={`relative min-h-20 rounded-2xl p-3.5 text-left transition duration-300 ease-glide animate-rise hover:-translate-y-0.5 active:scale-[0.97] ${
+              selected ? "shadow-lift" : "ring-1 ring-inset ring-line hover:ring-current"
             }`}
           >
-            <span className="block font-display text-2xl font-bold" style={{ color: language.color }}>
+            <span className="block text-xl font-bold sm:text-2xl" lang={htmlLang(language.code)}>
               {language.hello}
             </span>
-            <span className="text-sm font-semibold text-ink-soft">
-              {language.name} · {language.nativeName}
+            <span className={`text-sm font-medium ${selected ? "text-white" : "text-ink-soft"}`}>
+              {language.name}
             </span>
+            {selected && (
+              <Check size={20} strokeWidth={3} className="absolute top-3 right-3 animate-pop" aria-hidden />
+            )}
           </button>
         );
       })}

@@ -44,6 +44,7 @@ export function useSayIt(language: LanguageCode) {
     start,
     stop: recorder.stop,
     recording: recorder.recording,
+    stream: recorder.stream,
     checking,
     result,
     error: error ?? recorder.error,

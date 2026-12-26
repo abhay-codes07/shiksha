@@ -1,18 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, Nunito } from "next/font/google";
 import { AppShell } from "@/components/layout/AppShell";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-const baloo = Baloo_2({
-  variable: "--font-baloo",
-  subsets: ["latin", "devanagari"],
-  weight: ["600", "700", "800"],
-});
-
-const nunito = Nunito({
-  variable: "--font-nunito",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Shiksha — learn India's languages by speaking",
@@ -21,12 +10,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FF8A1F",
+  themeColor: "#12183A",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${baloo.variable} ${nunito.variable} h-full antialiased`}>
+    <html lang="en" className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full">
         <AppShell>{children}</AppShell>
       </body>

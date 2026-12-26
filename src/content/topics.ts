@@ -26,7 +26,7 @@ export const TOPICS: Topic[] = [
     id: "greetings",
     title: "Say Hello",
     emoji: "👋",
-    color: "#FF8A1F",
+    color: "#C2500A",
     words: words("greetings", [
       ["Hello", "👋"],
       ["Thank you", "🙏"],
@@ -42,7 +42,7 @@ export const TOPICS: Topic[] = [
     id: "animals",
     title: "Animals",
     emoji: "🐘",
-    color: "#2FA84F",
+    color: "#1F7A3A",
     words: words("animals", [
       ["Dog", "🐶"],
       ["Cat", "🐱"],
@@ -58,7 +58,7 @@ export const TOPICS: Topic[] = [
     id: "fruits",
     title: "Fruits",
     emoji: "🥭",
-    color: "#F5A800",
+    color: "#9A5B00",
     words: words("fruits", [
       ["Mango", "🥭"],
       ["Banana", "🍌"],
@@ -74,7 +74,7 @@ export const TOPICS: Topic[] = [
     id: "colors",
     title: "Colours",
     emoji: "🎨",
-    color: "#FF5C8A",
+    color: "#C7295F",
     words: words("colors", [
       ["Red colour", "🔴"],
       ["Blue colour", "🔵"],
@@ -90,7 +90,7 @@ export const TOPICS: Topic[] = [
     id: "numbers",
     title: "Numbers",
     emoji: "🔢",
-    color: "#7C5CFC",
+    color: "#5B3DF5",
     words: words("numbers", [
       ["One", "1️⃣"],
       ["Two", "2️⃣"],
@@ -106,7 +106,7 @@ export const TOPICS: Topic[] = [
     id: "family",
     title: "My Family",
     emoji: "👨‍👩‍👧",
-    color: "#3B9EFF",
+    color: "#1E62C4",
     words: words("family", [
       ["Mother", "👩"],
       ["Father", "👨"],
@@ -122,7 +122,7 @@ export const TOPICS: Topic[] = [
     id: "food",
     title: "Yummy Food",
     emoji: "🍛",
-    color: "#E5484D",
+    color: "#C22F38",
     words: words("food", [
       ["Rice", "🍚"],
       ["Milk", "🥛"],
@@ -138,7 +138,7 @@ export const TOPICS: Topic[] = [
     id: "nature",
     title: "Nature",
     emoji: "🌳",
-    color: "#12B5A6",
+    color: "#0B7A6F",
     words: words("nature", [
       ["Sun", "☀️"],
       ["Moon", "🌙"],

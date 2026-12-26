@@ -1,10 +1,13 @@
 import { TopicGrid } from "@/components/learn/TopicGrid";
+import { Page } from "@/components/ui/Page";
 
 export default function LearnPage() {
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-extrabold">Pick a topic</h1>
-      <TopicGrid />
-    </div>
+    <Page>
+      <div className="flex flex-col gap-5">
+        <h1 className="text-3xl font-extrabold sm:text-4xl">Pick a topic</h1>
+        <TopicGrid />
+      </div>
+    </Page>
   );
 }
