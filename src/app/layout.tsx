@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { AppShell } from "@/components/layout/AppShell";
+import { AppShell } from "@/components/AppShell";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 

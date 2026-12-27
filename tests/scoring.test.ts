@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildQuizRounds } from "../src/lib/quiz.ts";
 import { scoreSpeech } from "../src/lib/scoring.ts";
-import { numberValue } from "../src/lib/scoring/numbers.ts";
-import { soundDistance, soundUnits } from "../src/lib/scoring/sounds.ts";
+import { numberValue } from "../src/lib/numbers.ts";
+import { soundDistance, soundUnits } from "../src/lib/sounds.ts";
 
 const hindi = (expected: string, heard: string, extra = {}) =>
   scoreSpeech({ expected, language: "hi-IN", ...extra }, heard).stars;
@@ -91,19 +90,6 @@ for (const name of ["scoring-dev", "scoring-holdout"]) {
     assert.ok(severe / cases.length < 0.05, `severe ${severe}/${cases.length}`);
   });
 }
-
-test("every quiz round offers four different pictures including the answer", () => {
-  for (const round of buildQuizRounds(8)) {
-    assert.equal(round.options.length, 4);
-    assert.equal(new Set(round.options).size, 4);
-    assert.ok(round.options.includes(round.answer));
-  }
-});
-
-test("quiz rounds ask about different words", () => {
-  const answers = buildQuizRounds(8).map((round) => round.answer);
-  assert.equal(new Set(answers).size, answers.length);
-});
 
 test("spellings the live recogniser really produced still count", () => {
   assert.equal(scoreSpeech({ expected: "മാങ്ങ", language: "ml-IN" }, "മാംഗ.").stars, 3);

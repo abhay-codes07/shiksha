@@ -1,10 +1,148 @@
-import { BuddyChat } from "@/components/buddy/BuddyChat";
-import { Page } from "@/components/ui/Page";
+"use client";
 
+import { useEffect, useRef, useState } from "react";
+import { MicButton } from "@/components/MicButton";
+import { LetterField, Mascot } from "@/components/motion";
+import { SoundIcon, SpokenText, TypingDots } from "@/components/Sound";
+import { Art, Page } from "@/components/ui";
+import { useRecorder } from "@/hooks/useRecorder";
+import { useSpeaker, type Speaker } from "@/hooks/useSpeaker";
+import { useProfile, useProgress } from "@/hooks/useStore";
+import { errorText, fetchBuddyReply, transcribe } from "@/lib/api";
+import { getLanguage, type LanguageCode } from "@/lib/languages";
+import type { BuddyMessage } from "@/types";
+
+/** `meaning` is Mitthu's reply explained in the child's home language. */
+type ChatLine = BuddyMessage & { meaning?: string };
+
+const STARTERS = ["Hello Mitthu!", "Tell me a joke", "What is your favourite fruit?", "Ask me a question"];
+
+/** A spoken conversation with Mitthu, who always answers in the language being learnt. */
 export default function BuddyPage() {
+  const { learnLanguage, homeLanguage } = useProfile().profile;
+  const { addStars } = useProgress();
+  const recorder = useRecorder();
+  const speaker = useSpeaker();
+  const [lines, setLines] = useState<ChatLine[]>([]);
+  const [thinking, setThinking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [praise, setPraise] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const language = getLanguage(learnLanguage);
+
+  // Keep the newest message in view as the conversation grows.
+  useEffect(() => {
+    if (lines.length > 0) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [lines.length, thinking]);
+
+  async function whileThinking(work: () => Promise<void>) {
+    setThinking(true);
+    try {
+      await work();
+    } catch (cause) {
+      setError(errorText(cause));
+    } finally {
+      setThinking(false);
+    }
+  }
+
+  /** Two stars when the child answered in the language they are learning. */
+  async function send(content: string, stars: number) {
+    const history: ChatLine[] = [...lines, { role: "user", content }];
+    setLines(history);
+    setError(null);
+    // Only recent turns are sent, which keeps replies fast and the request small.
+    const recent = history.slice(-8).map(({ role, content }) => ({ role, content }));
+    const { reply, meaning } = await fetchBuddyReply(recent, learnLanguage, homeLanguage);
+    setLines([...history, { role: "assistant", content: reply, meaning }]);
+    addStars(stars);
+    speaker.speak(reply, learnLanguage);
+  }
+
+  function listen() {
+    speaker.stop();
+    recorder.start((clip) => whileThinking(async () => {
+      // No language is given, so Sarvam detects what the child actually spoke.
+      const { transcript, languageCode } = await transcribe(clip);
+      const inLanguage = languageCode === learnLanguage;
+      setPraise(inLanguage);
+      if (transcript.trim()) await send(transcript, inLanguage ? 2 : 1);
+      else setError("I could not hear any words. Try once more!");
+    }));
+  }
+
+  const problem = error ?? recorder.error ?? speaker.error;
+
   return (
     <Page>
-      <BuddyChat />
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+        <section className="stage relative flex items-end gap-3 overflow-hidden rounded-3xl px-5 pt-5 shadow-lift sm:gap-6 sm:px-8">
+          <LetterField letters={language.letters} />
+          <Mascot size={170} className="relative -mb-3 h-28 w-28 sm:h-42 sm:w-42" mood={thinking ? "think" : "happy"} talking={speaker.talking} />
+          <div className="relative self-center pb-5">
+            <h1 className="text-2xl font-extrabold sm:text-4xl">Chat with Mitthu</h1>
+            <p className="mt-1 leading-snug text-white/85 sm:text-lg">Mitthu talks in {language.name}. Speak in any way you can.</p>
+          </div>
+        </section>
+
+        <div className="flex min-h-40 flex-col gap-3" aria-live="polite">
+          {lines.length === 0 && (
+            <div className="flex flex-wrap gap-2.5">
+              {STARTERS.map((starter, index) => (
+                <button
+                  key={starter}
+                  type="button"
+                  onClick={() => whileThinking(() => send(starter, 1))}
+                  disabled={thinking}
+                  style={{ animationDelay: `${index * 60}ms` }}
+                  className="min-h-12 rounded-full bg-white px-5 font-semibold ring-1 ring-line transition duration-200 animate-rise hover:ring-ink-soft active:scale-95 disabled:opacity-40"
+                >
+                  {starter}
+                </button>
+              ))}
+            </div>
+          )}
+          {lines.map((line, index) => <ChatBubble key={index} line={line} language={learnLanguage} speaker={speaker} />)}
+          {praise && !thinking && (
+            <p className="flex items-center gap-2 self-end font-bold text-leaf animate-pop">
+              <Art emoji="⭐" size={26} /> You spoke in {language.name}! Bonus star!
+            </p>
+          )}
+          {thinking && <TypingDots />}
+          {problem && <p className="font-semibold text-rose">{problem}</p>}
+          <div ref={endRef} className="scroll-mb-72" />
+        </div>
+
+        <div className="pointer-events-none sticky bottom-28 z-10 flex justify-center">
+          <div className="pointer-events-auto rounded-[2rem] bg-canvas/90 px-6 pt-4 pb-2 backdrop-blur">
+            <MicButton stream={recorder.stream} busy={thinking} busyLabel="Mitthu is thinking…" onStart={listen} onStop={recorder.stop} />
+          </div>
+        </div>
+      </div>
     </Page>
+  );
+}
+
+function ChatBubble({ line, language, speaker }: { line: ChatLine; language: LanguageCode; speaker: Speaker }) {
+  if (line.role === "user") {
+    return (
+      <p className="max-w-[85%] origin-bottom-right self-end rounded-3xl rounded-br-md bg-grape px-5 py-3 text-xl font-semibold text-white animate-pop">
+        {line.content}
+      </p>
+    );
+  }
+  const word = speaker.wordIn(line.content);
+  return (
+    <div className="max-w-[88%] origin-bottom-left self-start rounded-3xl rounded-bl-md bg-white px-5 py-4 shadow-card ring-1 ring-line/70 animate-pop">
+      <p className="text-2xl leading-snug font-bold"><SpokenText text={line.content} language={language} word={word} /></p>
+      {line.meaning && <p className="mt-1.5 text-lg text-ink-soft">{line.meaning}</p>}
+      <button
+        type="button"
+        onClick={() => speaker.speak(line.content, language)}
+        className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-teal/10 px-4 font-bold text-teal transition duration-200 hover:bg-teal/20 active:scale-95"
+      >
+        <SoundIcon word={word} size={20} /> Hear again
+      </button>
+    </div>
   );
 }

@@ -1,24 +1,11 @@
-/**
- * Builds "listen and pick the picture" rounds for a lesson.
- * The mix is deterministic (no randomness) so a round never changes mid-game.
- */
-export type QuizRound = {
-  /** Index of the word that is spoken aloud. */
-  answer: number;
-  /** Indexes of the pictures offered, including the answer. */
-  options: number[];
-};
+/** Indexes of the word that is spoken and of the pictures offered, which include it. */
+export type QuizRound = { answer: number; options: number[] };
 
-const OPTIONS_PER_ROUND = 4;
-
-export function buildQuizRounds(wordCount: number, roundCount = 5): QuizRound[] {
-  return Array.from({ length: Math.min(roundCount, wordCount) }, (_, round) => {
+/** "Listen and pick the picture" rounds. Nothing is random, so a round never changes mid-game. */
+export function buildQuizRounds(wordCount: number): QuizRound[] {
+  return Array.from({ length: Math.min(5, wordCount) }, (_, round) => {
     const answer = (round * 3 + 1) % wordCount;
-    const options = [answer];
-    for (let step = 1; options.length < Math.min(OPTIONS_PER_ROUND, wordCount); step++) {
-      const candidate = (answer + step * 3) % wordCount;
-      if (!options.includes(candidate)) options.push(candidate);
-    }
+    const options = Array.from({ length: Math.min(4, wordCount) }, (_, step) => (answer + step * 3) % wordCount);
     // Rotate so the right answer sits in a different place each round.
     const shift = round % options.length;
     return { answer, options: [...options.slice(shift), ...options.slice(0, shift)] };

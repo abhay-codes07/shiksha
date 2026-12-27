@@ -1,25 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchSpeech } from "@/lib/api";
+import { errorText, fetchSpeech } from "@/lib/api";
 import type { LanguageCode } from "@/lib/languages";
 import { wordAt, wordStarts } from "@/lib/readAlong";
 
 /** Audio already fetched this session, so repeating a word is instant and free. */
 const audioCache = new Map<string, string>();
 
-/**
- * Speaks text aloud in any supported language.
- * `speaking` holds the text currently being played (or loading), so a button can show it.
- * `spokenWord` is the position of the word being said right now, or -1 when there is no sound.
- */
+export type Speaker = ReturnType<typeof useSpeaker>;
+
+/** Speaks text aloud in any supported language. */
 export function useSpeaker() {
   const playerRef = useRef<HTMLAudioElement | null>(null);
   /** Goes up on every speak or stop, so a sound that loads too late knows not to play. */
   const requestRef = useRef(0);
   const mountedRef = useRef(false);
-  const [speaking, setSpeaking] = useState<string | null>(null);
-  const [spokenWord, setSpokenWord] = useState(-1);
+  /** The text being played, and the word being said right now (-1 while the sound loads). */
+  const [speaking, setSpeaking] = useState<{ text: string; word: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const stop = useCallback(() => {
@@ -27,52 +25,42 @@ export function useSpeaker() {
     playerRef.current?.pause();
     playerRef.current = null;
     setSpeaking(null);
-    setSpokenWord(-1);
   }, []);
 
-  const speak = useCallback(
-    async (text: string, language: LanguageCode) => {
-      // A chat reply can arrive after the child has left the screen.
-      if (!mountedRef.current) return;
-      stop();
-      const request = requestRef.current;
-      setError(null);
-      setSpeaking(text);
-      try {
-        const cacheKey = `${language}:${text}`;
-        let url = audioCache.get(cacheKey);
-        if (!url) {
-          url = URL.createObjectURL(await fetchSpeech(text, language));
-          audioCache.set(cacheKey, url);
-        }
-        if (request !== requestRef.current) return;
-        const player = new Audio(url);
-        playerRef.current = player;
-        const starts = wordStarts(text);
-        const follow = () => {
-          if (request !== requestRef.current || player.ended) return;
-          setSpokenWord(wordAt(starts, player.currentTime / player.duration));
-          requestAnimationFrame(follow);
-        };
-        player.onplaying = follow;
-        await new Promise<void>((resolve, reject) => {
-          player.onended = () => resolve();
-          player.onpause = () => resolve();
-          player.onerror = () => reject(new Error("Could not play the sound."));
-          player.play().catch(reject);
-        });
-      } catch (cause) {
-        if (request !== requestRef.current) return;
-        setError(cause instanceof Error ? cause.message : "Could not play the sound.");
-      } finally {
-        if (request === requestRef.current) {
-          setSpeaking(null);
-          setSpokenWord(-1);
-        }
-      }
-    },
-    [stop],
-  );
+  async function speak(text: string, language: LanguageCode) {
+    // A chat reply can arrive after the child has left the screen.
+    if (!mountedRef.current) return;
+    stop();
+    const request = requestRef.current;
+    const isCurrent = () => request === requestRef.current;
+    setError(null);
+    setSpeaking({ text, word: -1 });
+    try {
+      const key = `${language}:${text}`;
+      const url = audioCache.get(key) ?? URL.createObjectURL(await fetchSpeech(text, language));
+      audioCache.set(key, url);
+      if (!isCurrent()) return;
+
+      const player = new Audio(url);
+      playerRef.current = player;
+      const starts = wordStarts(text);
+      player.onplaying = function follow() {
+        if (!isCurrent() || player.ended) return;
+        const word = wordAt(starts, player.currentTime / player.duration);
+        setSpeaking((current) => (current?.word === word ? current : { text, word }));
+        requestAnimationFrame(follow);
+      };
+      await new Promise<void>((resolve, reject) => {
+        player.onended = player.onpause = () => resolve();
+        player.onerror = () => reject(new Error("Could not play the sound."));
+        player.play().catch(reject);
+      });
+    } catch (cause) {
+      if (isCurrent()) setError(errorText(cause, "Could not play the sound."));
+    } finally {
+      if (isCurrent()) setSpeaking(null);
+    }
+  }
 
   useEffect(() => {
     mountedRef.current = true;
@@ -82,5 +70,7 @@ export function useSpeaker() {
     };
   }, [stop]);
 
-  return { speak, stop, speaking, spokenWord, error };
+  /** The word of `text` being said now: -1 while its sound loads, null if it is not playing. */
+  const wordIn = (text: string) => (speaking?.text === text ? speaking.word : null);
+  return { speak, stop, wordIn, talking: speaking !== null && speaking.word >= 0, error };
 }

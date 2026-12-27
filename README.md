@@ -62,10 +62,10 @@ lesson word is written once per language and any two languages can be paired.
 
 | Sarvam product | Model | Used for | Code |
 |---|---|---|---|
-| Speech to text | `saaras:v4` | Hearing the child, and detecting which language they spoke | [`src/lib/sarvam/speech.ts`](src/lib/sarvam/speech.ts) |
-| Text to speech | `bulbul:v4-flash` | Mitthu's voice for every word, story line and reply | [`src/lib/sarvam/speech.ts`](src/lib/sarvam/speech.ts) |
-| Translation | `mayura:v1` | Explaining stories, chats and book pages, and checking what the chat model wrote | [`src/lib/sarvam/text.ts`](src/lib/sarvam/text.ts) |
-| Document reading | Sarvam Vision | Reading the text on a photographed book page | [`src/lib/sarvam/page.ts`](src/lib/sarvam/page.ts) |
+| Speech to text | `saaras:v4` | Hearing the child, and detecting which language they spoke | [`src/lib/sarvam/client.ts`](src/lib/sarvam/client.ts) |
+| Text to speech | `bulbul:v4-flash` | Mitthu's voice for every word, story line and reply | [`src/lib/sarvam/client.ts`](src/lib/sarvam/client.ts) |
+| Translation | `mayura:v1` | Explaining stories, chats and book pages, and checking what the chat model wrote | [`src/lib/sarvam/client.ts`](src/lib/sarvam/client.ts) |
+| Document reading | Sarvam Vision | Reading the text on a photographed book page | [`src/lib/sarvam/client.ts`](src/lib/sarvam/client.ts) |
 | Chat completion | `sarvam-105b` | Writing stories and Mitthu's replies under child-safety rules | [`src/lib/sarvam/tutor.ts`](src/lib/sarvam/tutor.ts) |
 
 All calls go through the official [`sarvamai`](https://www.npmjs.com/package/sarvamai) SDK.
@@ -163,55 +163,26 @@ Each folder has one job, and a file rarely needs to know about anything outside 
 
 ```
 src/
-├── app/                      Routes only — pages are thin wrappers
-│   ├── api/
-│   │   ├── speak/            GET   text → audio
-│   │   ├── listen/           POST  audio → text
-│   │   ├── words/            POST  lesson words → translated cards
-│   │   ├── story/            POST  theme → story
-│   │   └── buddy/            POST  conversation → Mitthu's reply
-│   ├── learn/ · speak/ · story/ · buddy/ · me/
-│   ├── layout.tsx            The app shell
+├── app/                      One page file per screen: home, learn, speak, story, book, buddy, me
+│   ├── api/                  speak · listen · story · buddy · book
 │   ├── fonts.ts              One typeface for all eleven languages
 │   └── globals.css           Design tokens and animations
-│
-├── components/               One folder per screen
-│   ├── ui/                   Button, Card, Mascot, LetterField, Stars …
-│   ├── layout/               AppShell, Header, NavBar
-│   ├── onboarding/           Name and language pickers
-│   ├── practice/             PracticeCard, WordDeck, MicButton, SpokenText …
-│   ├── learn/ · speak/ · story/ · buddy/ · home/ · profile/
-│
-├── hooks/                    Browser behaviour, reusable across screens
-│   ├── useSpeaker.ts         Play text aloud
-│   ├── useRecorder.ts        Record a short clip
-│   ├── useSayIt.ts           Record → transcribe → score
-│   └── useProfile.ts · useProgress.ts
-│
+├── components/               Pieces that several screens share
+│   ├── ui.tsx                Button, Card, Stars, tiles …
+│   ├── motion.tsx            Mitthu, confetti, drifting letters
+│   ├── AppShell.tsx          Header, navigation, and onboarding for a new child
+│   └── WordDeck · ReadAlong · Lesson · MicButton · Sound · Onboarding · LanguagePicker
+├── hooks/                    useSpeaker · useRecorder · useStore (profile and progress)
 ├── lib/
-│   ├── sarvam/               The ONLY place that talks to Sarvam (server-only)
-│   │   ├── client.ts         SDK client and model names
-│   │   ├── speech.ts         Bulbul and Saaras
-│   │   ├── text.ts           Mayura, and checking meanings
-│   │   ├── page.ts           Sarvam Vision, for book pages
-│   │   └── tutor.ts          Sarvam-105B prompts and safety rules
-│   ├── server/http.ts        Input checks and one error format for all routes
-│   ├── server/usage.ts       Visitor and daily limits on Sarvam calls (unit-tested)
+│   ├── sarvam/client.ts      Every call to Sarvam (server-only)
+│   ├── sarvam/tutor.ts       Prompts, safety rules, and checking what the models wrote
+│   ├── server/               One error format, input checks, and limits on Sarvam calls
 │   ├── api.ts                Browser helpers for calling our own routes
-│   ├── scoring.ts            Pronunciation score (pure, unit-tested)
-│   ├── quiz.ts               Quiz round builder (pure, unit-tested)
-│   ├── checks.ts             Is this AI-written line right? (pure, unit-tested)
-│   ├── romanize.ts           Latin-letter readings (pure, unit-tested)
-│   ├── lessons.ts            A lesson word in any two languages
-│   ├── readAlong.ts          Which word is being spoken now (pure, unit-tested)
-│   ├── languages.ts          The 11 supported languages
-│   └── storage.ts            A tiny localStorage store
-│
-├── content/                  The curriculum as plain data
-│   ├── topics.ts             8 topics × 8 words
-│   ├── lessonWords.ts        Those words in ten languages
-│   ├── storyThemes.ts
-│   └── art.ts                Every picture the app needs
+│   ├── checks.ts             Is this AI-written line right?
+│   ├── scoring.ts            Pronunciation score, with sounds.ts and numbers.ts
+│   ├── romanize.ts           Latin-letter readings
+│   └── languages · lessons · quiz · readAlong · streak · text · shrinkPhoto
+├── content/                  The curriculum as plain data: topics, their translations, story themes
 └── types/                    Shapes shared by server and browser
 ```
 
@@ -273,7 +244,7 @@ npm run dev                    # http://localhost:3000
 | `npm run dev` | Start the development server |
 | `npm run build` | Production build |
 | `npm test` | Unit tests for scoring, quizzes, streaks, read-along and usage limits |
-| `node scripts/fetch-art.ts` | Fetch the pictures for any new words |
+| `node scripts/live-check.ts <url>` | Try every language against the real Sarvam API |
 | `npm run lint` | ESLint |
 
 ## Deploy

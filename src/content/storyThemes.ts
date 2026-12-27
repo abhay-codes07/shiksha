@@ -1,12 +1,5 @@
-/** Story starters a child can pick. The story itself is written fresh by Sarvam each time. */
-export type StoryTheme = {
-  id: string;
-  title: string;
-  emoji: string;
-  color: string;
-  /** What we ask the model to write about. */
-  prompt: string;
-};
+/** Story starters a child can pick. `prompt` is what the model is asked to write about. */
+export type StoryTheme = { id: string; title: string; emoji: string; color: string; prompt: string };
 
 export const STORY_THEMES: StoryTheme[] = [
   { id: "jungle", title: "Jungle friends", emoji: "🐒", color: "#1F7A3A", prompt: "animal friends in an Indian jungle helping each other" },

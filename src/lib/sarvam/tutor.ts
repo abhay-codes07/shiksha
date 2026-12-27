@@ -1,9 +1,9 @@
 import "server-only";
 import { isCleanLine, isSuitableForChildren, sameMeaning } from "@/lib/checks";
 import { getLanguage, type LanguageCode } from "@/lib/languages";
+import { tidyTranslation } from "@/lib/text";
 import type { BuddyMessage } from "@/types";
-import { getSarvam, MODELS } from "./client";
-import { splitLines, translateLines } from "./text";
+import { ask, translate } from "./client";
 
 /** Rules every prompt shares, so nothing unsuitable for a young child is ever written. */
 const CHILD_SAFETY_RULES = `You are writing for children aged 5 to 10.
@@ -14,25 +14,45 @@ Never ask for personal details such as full name, address, school, phone number 
 If the child raises a worrying or grown-up topic, gently suggest they talk to a parent or teacher.`;
 
 const STORY_SENTENCES = 6;
-/** Prompts ask for 8 words; a little over is still easy to read. */
-const MAX_WORDS_PER_LINE = 12;
+/** Stories and replies are written at most this many times. Most pass at the first attempt. */
+const ATTEMPTS = 3;
 
 /** A sentence in the language being learnt, with an English meaning that two models agree on. */
 export type CheckedLine = { native: string; english: string };
 
-type AskOptions = { maxTokens: number; temperature: number };
+const says = (content: string): BuddyMessage[] => [{ role: "user", content }];
+const splitLines = (text: string) => text.split("\n").map((line) => line.trim()).filter(Boolean);
+const passed = <T>(items: (T | null)[]) => items.filter((item) => item !== null);
 
-async function ask(system: string, messages: BuddyMessage[], options: AskOptions): Promise<string> {
-  const response = await getSarvam().chat.completions({
-    model: MODELS.chat,
-    messages: [{ role: "system", content: system }, ...messages],
-    temperature: options.temperature,
-    max_tokens: options.maxTokens,
-    // null switches the model's thinking off. Left on, it spends every token thinking and
-    // returns no reply; the SDK's types do not list null, but the API requires it.
-    reasoning_effort: null as unknown as undefined,
+/**
+ * Translates several lines with Mayura in one call, which is quicker and gives it context. Full stops
+ * are left off because Mayura takes them as a sign to run the lines into one paragraph.
+ */
+async function translateLines(lines: string[], from: LanguageCode, to: LanguageCode): Promise<string[]> {
+  if (from === to || lines.length === 0) return lines;
+  const sent = lines.map((line) => line.replace(/\s+/g, " ").replace(/[\s.।॥]+$/u, ""));
+  let translated = splitLines(await translate(sent.join("\n"), from, to));
+  if (translated.length !== lines.length) {
+    translated = await Promise.all(sent.map((line) => translate(line, from, to)));
+  }
+  return translated.map((line, index) => {
+    // A translated sentence should end the way the original did.
+    const ending = lines[index].trim().match(/[?!.।॥]$/u)?.[0] ?? "";
+    return tidyTranslation(line).replace(/[\s.।॥?!]+$/u, "") + ending.replace(/[।॥]/u, ".");
   });
-  return response.choices[0]?.message.content?.trim() ?? "";
+}
+
+/**
+ * Checked English lines in the child's home language. Each is translated back into English; if that
+ * no longer says the same thing, or the English was already in doubt (null), it is null.
+ */
+export async function explainAtHome(english: (string | null)[], home: LanguageCode): Promise<(string | null)[]> {
+  if (home === "en-IN") return english;
+  const known = passed(english);
+  const explained = await translateLines(known, "en-IN", home);
+  const back = await translateLines(explained, home, "en-IN");
+  const checked = explained.map((line, index) => (sameMeaning(known[index], back[index]) ? line : null));
+  return english.map((line) => (line === null ? null : checked.shift()!));
 }
 
 /** How the model must lay out its answer so that every line can be checked. */
@@ -44,57 +64,38 @@ No numbering, no quotes, no emojis, and no English before the | sign.`;
 }
 
 /**
- * Checks what the chat model wrote. The model says what each of its lines means, Mayura
- * translates the line without seeing that, and a line passes only if the two agree
- * (see lib/checks.ts). A line that fails any check comes back as null.
+ * Checks what the chat model wrote. It says what each of its lines means, Mayura translates the line
+ * without seeing that, and a line passes only if the two agree (see lib/checks.ts). Others are null.
  */
 async function checkLines(answer: string, language: LanguageCode): Promise<(CheckedLine | null)[]> {
   const rows = splitLines(answer)
-    .map((row) => row.replace(/^[\d.)#*\-\s]+/, "").split("|"))
+    .map((row) => row.replace(/^[\d.)#*\-\s]+/, "").split("|").map((part) => part.trim()))
     .filter(([native]) => /\p{L}/u.test(native))
-    .map(([native, meaning = ""]) => ({
-      native: withEnding(native.trim(), meaning.trim(), language),
-      meaning: meaning.trim(),
-    }));
+    .map(([native, meaning = ""]) => ({ native: withEnding(native, meaning, language), meaning }));
 
-  if (language === "en-IN") {
-    return rows.map(({ native }) => (isFit(native, native, language) ? { native, english: native } : null));
-  }
   const translated = await translateLines(rows.map((row) => row.native), language, "en-IN");
   return rows.map(({ native, meaning }, index) => {
-    const english = translated[index];
-    const passes = isFit(native, english, language) && isSuitableForChildren(meaning) && sameMeaning(meaning, english);
+    // Prompts ask for 8 words; a little over is still easy to read.
+    if (!isCleanLine(native, language, 12) || !isSuitableForChildren(translated[index])) return null;
+    if (language === "en-IN") return { native, english: native };
+    if (!isSuitableForChildren(meaning) || !sameMeaning(meaning, translated[index])) return null;
     // Both say the same; the chat model says it in better English.
-    return passes ? { native, english: meaning[0].toUpperCase() + meaning.slice(1) } : null;
+    return { native, english: meaning[0].toUpperCase() + meaning.slice(1) };
   });
 }
-
-const ENDS_WITH_DANDA = new Set<LanguageCode>(["hi-IN", "bn-IN", "pa-IN", "od-IN"]);
 
 /** The model often leaves out the full stop or question mark; its English version still has it. */
 function withEnding(native: string, meaning: string, language: LanguageCode): string {
   const ending = meaning.match(/[.?!]$/)?.[0];
   if (!ending || /\p{P}$/u.test(native)) return native;
-  return native + (ending === "." && ENDS_WITH_DANDA.has(language) ? "।" : ending);
+  return native + (ending === "." && ["hi-IN", "bn-IN", "pa-IN", "od-IN"].includes(language) ? "।" : ending);
 }
-
-function isFit(native: string, english: string, language: LanguageCode): boolean {
-  return isCleanLine(native, language, MAX_WORDS_PER_LINE) && isSuitableForChildren(english);
-}
-
-/** Stories are written at most this many times. Most pass at the first attempt. */
-const STORY_ATTEMPTS = 3;
-/** Doubtful sentences are left out. With fewer than this many left, it is no longer a story. */
-const MIN_STORY_SENTENCES = 4;
 
 /**
- * Writes a very short story in the language being learnt, as a title and checked sentences.
- * The title is "" if it was in doubt. Returns null if no attempt was good enough.
+ * Writes a very short story in the language being learnt, leaving out doubtful sentences. The title is
+ * "" if it was in doubt. Returns null if no attempt kept at least four sentences.
  */
-export async function writeStory(
-  theme: string,
-  language: LanguageCode,
-): Promise<{ title: string; lines: CheckedLine[] } | null> {
+export async function writeStory(theme: string, language: LanguageCode) {
   const { name } = getLanguage(language);
   const system = `${CHILD_SAFETY_RULES}
 
@@ -107,32 +108,17 @@ Output exactly ${STORY_SENTENCES + 1} lines and nothing else:
 line 1 is a short title, then ${STORY_SENTENCES} lines with one sentence each.
 ${layoutRule(name)}`;
 
-  for (let attempt = 0; attempt < STORY_ATTEMPTS; attempt++) {
-    const answer = await ask(system, [{ role: "user", content: "Please write the story." }], {
-      maxTokens: 900,
-      temperature: 0.7,
-    });
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    const answer = await ask(system, says("Please write the story."), 900, 0.7);
     const [title, ...sentences] = (await checkLines(answer, language)).slice(0, STORY_SENTENCES + 1);
-    const lines = sentences.filter((line) => line !== null);
-    if (lines.length >= MIN_STORY_SENTENCES) {
-      return { title: title?.native.replace(/[.।]$/u, "") ?? "", lines };
-    }
+    const lines = passed(sentences);
+    if (lines.length >= 4) return { title: title?.native.replace(/[.।]$/u, "") ?? "", lines };
   }
   return null;
 }
 
-const REPLY_ATTEMPTS = 3;
-/** A reply still makes sense if a doubtful sentence is left out of it, as long as this many stay. */
-const MIN_REPLY_SENTENCES = 2;
-
-/**
- * Mitthu's next line in a conversation: short, simple, and always ending with a question.
- * Returns null if no reply passed the checks.
- */
-export async function replyAsBuddy(
-  messages: BuddyMessage[],
-  language: LanguageCode,
-): Promise<CheckedLine[] | null> {
+/** Mitthu's next line in a conversation, always ending with a question, or null if no reply passed. */
+export async function replyAsBuddy(messages: BuddyMessage[], language: LanguageCode): Promise<CheckedLine[] | null> {
   const { name } = getLanguage(language);
   const system = `${CHILD_SAFETY_RULES}
 
@@ -145,11 +131,11 @@ something in the child's own day instead.
 Do not say your own name.
 ${layoutRule(name)}`;
 
-  for (let attempt = 0; attempt < REPLY_ATTEMPTS; attempt++) {
-    const answer = await ask(system, messages, { maxTokens: 400, temperature: 0.6 });
-    const lines = await checkLines(answer, language);
-    const passed = lines.filter((line) => line !== null);
-    if (passed.length > 0 && passed.length >= Math.min(lines.length, MIN_REPLY_SENTENCES)) return passed;
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    const lines = await checkLines(await ask(system, messages, 400, 0.6), language);
+    const kept = passed(lines);
+    // A reply still makes sense without a doubtful sentence, as long as two stay.
+    if (kept.length > 0 && kept.length >= Math.min(lines.length, 2)) return kept;
   }
   return null;
 }
@@ -163,7 +149,7 @@ Output exactly one English line for each ${name} line, in the same order, and no
 
   const [translated, answer] = await Promise.all([
     translateLines(lines, language, "en-IN"),
-    ask(system, [{ role: "user", content: lines.join("\n") }], { maxTokens: 1200, temperature: 0 }),
+    ask(system, says(lines.join("\n")), 1200, 0),
   ]);
   const second = splitLines(answer);
   if (second.length !== lines.length) return lines.map(() => null);
@@ -177,16 +163,8 @@ export async function pickWords(lines: string[], language: LanguageCode, count: 
 Prefer things, animals, people and actions. Copy each word exactly as it is written on the page.
 Output one word on each line and nothing else.
 ${layoutRule(name)}`;
-  const answer = await ask(system, [{ role: "user", content: lines.join("\n") }], {
-    maxTokens: 400,
-    temperature: 0,
-  });
-  const checked = (await checkLines(answer, language)).filter((line) => line !== null);
-  const onPage = new Set(lines.flatMap(wordsIn));
+  const checked = passed(await checkLines(await ask(system, says(lines.join("\n")), 400, 0), language));
+  const onPage = new Set(lines.flatMap((line) => line.match(/[\p{L}\p{M}\u200c\u200d]+/gu) ?? []));
   const words = checked.filter((line) => onPage.has(line.native));
   return [...new Map(words.map((word) => [word.native, word])).values()].slice(0, count);
-}
-
-function wordsIn(line: string): string[] {
-  return line.match(/[\p{L}\p{M}\u200c\u200d]+/gu) ?? [];
 }

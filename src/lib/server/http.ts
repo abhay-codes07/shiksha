@@ -2,66 +2,44 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import { SarvamAIError } from "sarvamai";
 import { isLanguageCode, type LanguageCode } from "@/lib/languages";
-import { MissingApiKeyError } from "@/lib/sarvam/client";
-import { spendUsage, UsageLimitError } from "./usage";
+import { FriendlyError, spendUsage } from "./usage";
 
-/** A problem with the request itself; its message is safe to show to the user. */
-export class BadRequestError extends Error {}
-
-/** The AI's answer failed our checks, so nothing is shown. The message is safe to show. */
-export class NotGoodEnoughError extends Error {}
+export { FriendlyError };
 
 export function requireLanguage(value: unknown, field: string): LanguageCode {
-  if (!isLanguageCode(value)) throw new BadRequestError(`"${field}" is not a supported language.`);
+  if (!isLanguageCode(value)) throw new FriendlyError(`"${field}" is not a supported language.`);
   return value;
 }
 
 export function requireText(value: unknown, field: string, maxLength: number): string {
-  if (typeof value !== "string" || !value.trim()) {
-    throw new BadRequestError(`"${field}" is required.`);
-  }
-  if (value.length > maxLength) throw new BadRequestError(`"${field}" is too long.`);
+  if (typeof value !== "string" || !value.trim()) throw new FriendlyError(`"${field}" is required.`);
+  if (value.length > maxLength) throw new FriendlyError(`"${field}" is too long.`);
   return value.trim();
 }
 
-/** Turns any failure into a short, friendly JSON error with a fitting status code. */
-function toErrorResponse(error: unknown): Response {
-  if (error instanceof BadRequestError) {
-    return Response.json({ error: error.message }, { status: 400 });
-  }
-  if (error instanceof NotGoodEnoughError) {
-    return Response.json({ error: error.message }, { status: 502 });
-  }
-  if (error instanceof UsageLimitError) {
-    return Response.json(
-      { error: error.message },
-      { status: 429, headers: { "Retry-After": String(error.retryAfterSeconds) } },
-    );
-  }
-  if (error instanceof MissingApiKeyError) {
-    return Response.json(
-      { error: "Shiksha is not set up yet. Ask a grown-up to add the SARVAM_API_KEY." },
-      { status: 503 },
-    );
-  }
+/** Audio and photos: the browser keeps them well under this. */
+export function requireFile(value: unknown, missing: string, tooBig: string): File {
+  if (!(value instanceof File) || value.size === 0) throw new FriendlyError(missing);
+  if (value.size > 4 * 1024 * 1024) throw new FriendlyError(tooBig);
+  return value;
+}
+
+const INVALID_KEY = new FriendlyError("The Sarvam API key is not valid.", 503);
+const SARVAM_PROBLEMS: Record<number, FriendlyError> = {
+  401: INVALID_KEY,
+  403: INVALID_KEY,
+  402: new FriendlyError("The Sarvam credits have run out.", 503),
+  429: new FriendlyError("Too many friends are learning right now. Try again in a moment.", 429),
+};
+
+function toFriendlyError(error: unknown): FriendlyError {
+  if (error instanceof FriendlyError) return error;
   if (error instanceof SarvamAIError) {
     console.error("Sarvam API error", error.statusCode, error.body);
-    if (error.statusCode === 401 || error.statusCode === 403) {
-      return Response.json({ error: "The Sarvam API key is not valid." }, { status: 503 });
-    }
-    if (error.statusCode === 402) {
-      return Response.json({ error: "The Sarvam credits have run out." }, { status: 503 });
-    }
-    if (error.statusCode === 429) {
-      return Response.json(
-        { error: "Too many friends are learning right now. Try again in a moment." },
-        { status: 429 },
-      );
-    }
-    return Response.json({ error: "Mitthu could not reach Sarvam. Please try again." }, { status: 502 });
+    return SARVAM_PROBLEMS[error.statusCode ?? 0] ?? new FriendlyError("Mitthu could not reach Sarvam. Please try again.", 502);
   }
   console.error(error);
-  return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
+  return new FriendlyError("Something went wrong. Please try again.", 500);
 }
 
 /**
@@ -76,7 +54,9 @@ export function route(cost: number, handler: (request: Request) => Promise<Respo
     } catch (error) {
       // Next.js uses thrown signals internally; those must pass through untouched.
       unstable_rethrow(error);
-      return toErrorResponse(error);
+      const { message, status, retryAfterSeconds } = toFriendlyError(error);
+      const headers = retryAfterSeconds ? { "Retry-After": String(retryAfterSeconds) } : undefined;
+      return Response.json({ error: message }, { status, headers });
     }
   };
 }

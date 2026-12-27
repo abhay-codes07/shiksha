@@ -1,85 +1,58 @@
-/**
- * Browser-side helpers for calling Shiksha's own API routes.
- * The browser never talks to Sarvam directly, so the API key stays on the server.
- */
-import type { LanguageCode } from "./languages";
+/** Browser-side calls to Shiksha's own API routes. The browser never talks to Sarvam directly. */
 import type { BookPage, BuddyMessage, Story } from "@/types";
+import type { LanguageCode } from "./languages";
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
-  const response = await fetch(path, {
+const UNKNOWN = "Something went wrong.";
+
+/** What to tell the child about a failure. */
+export const errorText = (cause: unknown, fallback = UNKNOWN) => (cause instanceof Error ? cause.message : fallback);
+
+async function call(path: string, body?: FormData | object): Promise<Response> {
+  const isForm = body instanceof FormData;
+  const response = await fetch(path, body && {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    headers: isForm ? undefined : { "Content-Type": "application/json" },
+    body: isForm ? body : JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(await readError(response));
-  return response.json() as Promise<T>;
+  if (response.ok) return response;
+  const data = await response.json().catch(() => null);
+  throw new Error(data?.error ?? UNKNOWN);
 }
 
-async function readError(response: Response): Promise<string> {
-  try {
-    const data = await response.json();
-    return data.error ?? "Something went wrong.";
-  } catch {
-    return "Something went wrong.";
-  }
-}
-
-/** Text → spoken audio (Sarvam Bulbul). A GET request, so repeated words come from cache. */
+/** Text → spoken audio. A GET request, so repeated words come from cache. */
 export async function fetchSpeech(text: string, language: LanguageCode): Promise<Blob> {
-  const query = new URLSearchParams({ text, language });
-  const response = await fetch(`/api/speak?${query}`);
-  if (!response.ok) throw new Error(await readError(response));
-  return response.blob();
+  return (await call(`/api/speak?${new URLSearchParams({ text, language })}`)).blob();
 }
 
-export type Heard = {
-  transcript: string;
-  /** The language Sarvam detected in the clip, e.g. "hi-IN". */
-  languageCode: string | null;
-};
-
-/**
- * Recorded audio → text (Sarvam Saaras).
- * Leave `language` out to let Sarvam detect which language the child spoke.
- */
-export async function transcribe(audio: Blob, language?: LanguageCode): Promise<Heard> {
+/** Recorded audio → text. Leave `language` out to detect which language the child spoke. */
+export async function transcribe(
+  audio: Blob,
+  language?: LanguageCode,
+): Promise<{ transcript: string; languageCode: string | null }> {
   const form = new FormData();
   form.append("audio", audio, "speech");
   if (language) form.append("language", language);
-  const response = await fetch("/api/listen", { method: "POST", body: form });
-  if (!response.ok) throw new Error(await readError(response));
-  return response.json() as Promise<Heard>;
+  return (await call("/api/listen", form)).json();
 }
 
-/** A photo of a school book page → its lines and a few words to practise (Sarvam Vision). */
-export async function fetchBookPage(
-  photo: Blob,
-  language: LanguageCode,
-  homeLanguage: LanguageCode,
-): Promise<BookPage> {
+/** A photo of a school book page → its lines and a few words to practise. */
+export async function fetchBookPage(photo: Blob, language: LanguageCode, homeLanguage: LanguageCode): Promise<BookPage> {
   const form = new FormData();
   form.append("photo", photo, "page.jpg");
   form.append("language", language);
   form.append("homeLanguage", homeLanguage);
-  const response = await fetch("/api/book", { method: "POST", body: form });
-  if (!response.ok) throw new Error(await readError(response));
-  return response.json() as Promise<BookPage>;
+  return (await call("/api/book", form)).json();
 }
 
-/** A fresh short story at the child's level (Sarvam chat model). */
-export function fetchStory(
-  theme: string,
-  language: LanguageCode,
-  homeLanguage: LanguageCode,
-): Promise<Story> {
-  return postJson("/api/story", { theme, language, homeLanguage });
+export async function fetchStory(theme: string, language: LanguageCode, homeLanguage: LanguageCode): Promise<Story> {
+  return (await call("/api/story", { theme, language, homeLanguage })).json();
 }
 
 /** The next line from Mitthu the parrot in a spoken conversation. */
-export function fetchBuddyReply(
+export async function fetchBuddyReply(
   messages: BuddyMessage[],
   language: LanguageCode,
   homeLanguage: LanguageCode,
 ): Promise<{ reply: string; meaning: string }> {
-  return postJson("/api/buddy", { messages, language, homeLanguage });
+  return (await call("/api/buddy", { messages, language, homeLanguage })).json();
 }

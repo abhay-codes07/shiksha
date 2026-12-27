@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import {
-  SITE_LIMIT,
-  spendUsage,
-  UsageLimitError,
-  VISITOR_LIMIT,
-  VISITOR_WINDOW_SECONDS,
-} from "../src/lib/server/usage.ts";
+import { FriendlyError, SITE_LIMIT, spendUsage, VISITOR_LIMIT, VISITOR_WINDOW_SECONDS } from "../src/lib/server/usage.ts";
 
 for (const name of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_URL", "KV_REST_API_TOKEN"]) {
   delete process.env[name];
@@ -14,7 +8,7 @@ for (const name of ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "KV_RE
 
 const from = (ip: string) => new Headers({ "x-forwarded-for": ip });
 const isLimit = (pattern: RegExp) => (error: unknown) =>
-  error instanceof UsageLimitError && pattern.test(error.message) && error.retryAfterSeconds > 0;
+  error instanceof FriendlyError && pattern.test(error.message) && error.status === 429 && error.retryAfterSeconds! > 0;
 
 // Every test gets its own day, so counts never carry over. 18:30 UTC is midnight in India.
 let midnight = Date.parse("2026-12-26T18:30:00Z");
