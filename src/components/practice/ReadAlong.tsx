@@ -1,49 +1,69 @@
 "use client";
 
-import { ArrowRight, Check, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { SoundIcon } from "@/components/practice/SoundIcon";
-import { SpokenText } from "@/components/practice/SpokenText";
 import { Art } from "@/components/ui/Art";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Confetti } from "@/components/ui/Confetti";
 import { Stars } from "@/components/ui/Stars";
-import type { StoryTheme } from "@/content/storyThemes";
 import { useProgress } from "@/hooks/useProgress";
 import { useSpeaker } from "@/hooks/useSpeaker";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { tint } from "@/lib/tint";
-import type { Story } from "@/types";
+import type { StoryLine } from "@/types";
+import { SoundIcon } from "./SoundIcon";
+import { SpokenText } from "./SpokenText";
 
-const STARS_PER_STORY = 3;
+const STARS_FOR_READING = 3;
 
-type StoryReaderProps = {
-  story: Story;
+type ReadAlongProps = {
+  title: string;
+  /** False when the title is in English rather than the language being learnt. */
+  titleIsNative?: boolean;
+  lines: StoryLine[];
   language: LanguageCode;
-  theme: StoryTheme;
-  onNewStory: () => void;
+  emoji: string;
+  color: string;
+  finishLabel: string;
+  finishedTitle: string;
+  /** Counts the reading as done, once. */
+  onFinish?: () => void;
+  nextLabel: string;
+  onNext: () => void;
 };
 
-/** Shows a story line by line. Tap a line to hear it; meanings can be shown or hidden. */
-export function StoryReader({ story, language, theme, onNewStory }: StoryReaderProps) {
+/** A story or book page, line by line. Tap a line to hear it; meanings can be shown or hidden. */
+export function ReadAlong({
+  title,
+  titleIsNative = true,
+  lines,
+  language,
+  emoji,
+  color,
+  finishLabel,
+  finishedTitle,
+  onFinish,
+  nextLabel,
+  onNext,
+}: ReadAlongProps) {
   const speaker = useSpeaker();
-  const { addStars, markStoryRead } = useProgress();
+  const { addStars } = useProgress();
   const [showMeaning, setShowMeaning] = useState(false);
   const [heard, setHeard] = useState<number[]>([]);
   const [finished, setFinished] = useState(false);
 
-  const heardAll = heard.length === story.lines.length;
+  const heardAll = heard.length === lines.length;
 
   function playLine(index: number) {
-    speaker.speak(story.lines[index].native, language);
+    speaker.speak(lines[index].native, language);
     if (!heard.includes(index)) setHeard([...heard, index]);
   }
 
   function finish() {
     setFinished(true);
-    addStars(STARS_PER_STORY);
-    markStoryRead();
+    addStars(STARS_FOR_READING);
+    onFinish?.();
   }
 
   return (
@@ -52,29 +72,38 @@ export function StoryReader({ story, language, theme, onNewStory }: StoryReaderP
 
       <div
         className="flex items-center gap-4 rounded-3xl p-5 sm:p-7"
-        style={{ backgroundColor: tint(theme.color) }}
+        style={{ backgroundColor: tint(color) }}
       >
         <div className="flex-1">
-          <h1 className="text-3xl font-extrabold sm:text-4xl" style={{ color: theme.color }} lang={htmlLang(language)}>
-            {story.title}
+          <h1
+            className="text-3xl font-extrabold sm:text-4xl"
+            style={{ color }}
+            lang={titleIsNative ? htmlLang(language) : undefined}
+          >
+            {title}
           </h1>
           <p className="mt-2 text-ink-soft">Tap a line and follow the words as Mitthu reads.</p>
         </div>
-        <Art emoji={theme.emoji} size={120} className="h-20 w-20 sm:h-30 sm:w-30" />
+        <Art emoji={emoji} size={120} className="h-20 w-20 sm:h-30 sm:w-30" />
       </div>
 
-      <Button
-        variant="outline"
-        className="self-end"
-        onClick={() => setShowMeaning(!showMeaning)}
-        aria-pressed={showMeaning}
-      >
-        {showMeaning ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
-        {showMeaning ? "Hide meaning" : "Show meaning"}
-      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="flex items-center gap-1.5 text-ink-soft">
+          <ShieldCheck size={20} className="shrink-0 text-leaf" aria-hidden /> Meanings are checked twice
+        </p>
+        <Button
+          variant="outline"
+          className="ml-auto"
+          onClick={() => setShowMeaning(!showMeaning)}
+          aria-pressed={showMeaning}
+        >
+          {showMeaning ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
+          {showMeaning ? "Hide meaning" : "Show meaning"}
+        </Button>
+      </div>
 
       <ol className="flex flex-col gap-3">
-        {story.lines.map((line, index) => {
+        {lines.map((line, index) => {
           const active = speaker.speaking === line.native;
           const wasHeard = heard.includes(index);
           return (
@@ -106,7 +135,14 @@ export function StoryReader({ story, language, theme, onNewStory }: StoryReaderP
                     />
                   </span>
                   <span className="mt-1 block text-ink-soft">{line.roman}</span>
-                  {showMeaning && <span className="mt-1 block text-lg font-medium animate-rise">{line.meaning}</span>}
+                  {showMeaning &&
+                    (line.meaning ? (
+                      <span className="mt-1 block text-lg font-medium animate-rise">{line.meaning}</span>
+                    ) : (
+                      <span className="mt-1 block text-ink-soft italic animate-rise">
+                        Mitthu is not sure what this one means. Ask a grown-up!
+                      </span>
+                    ))}
                 </span>
               </button>
             </li>
@@ -119,19 +155,19 @@ export function StoryReader({ story, language, theme, onNewStory }: StoryReaderP
       <Card className="flex flex-col items-center gap-3 text-center">
         {finished ? (
           <>
-            <Stars earned={STARS_PER_STORY} />
-            <p className="text-2xl font-extrabold">The end!</p>
-            <Button onClick={onNewStory}>
-              Another story <ArrowRight size={20} aria-hidden />
+            <Stars earned={STARS_FOR_READING} />
+            <p className="text-2xl font-extrabold">{finishedTitle}</p>
+            <Button onClick={onNext}>
+              {nextLabel} <ArrowRight size={20} aria-hidden />
             </Button>
           </>
         ) : (
           <>
             <p className="text-lg font-semibold">
-              {heardAll ? "You listened to the whole story!" : `Lines heard: ${heard.length} of ${story.lines.length}`}
+              {heardAll ? "You listened to every line!" : `Lines heard: ${heard.length} of ${lines.length}`}
             </p>
             <Button onClick={finish} disabled={!heardAll}>
-              I finished the story
+              {finishLabel}
             </Button>
           </>
         )}

@@ -6,27 +6,20 @@ import { useState, ViewTransition } from "react";
 import { WordDeck } from "@/components/practice/WordDeck";
 import { Art } from "@/components/ui/Art";
 import { buttonStyles } from "@/components/ui/Button";
-import { ErrorNote } from "@/components/ui/ErrorNote";
-import { LoadingMascot } from "@/components/ui/LoadingMascot";
 import type { Topic } from "@/content/topics";
 import { useProfile } from "@/hooks/useProfile";
-import { useTranslatedWords } from "@/hooks/useTranslatedWords";
+import { teachWord } from "@/lib/lessons";
 import { LessonQuiz } from "./LessonQuiz";
 
 /** A lesson is two parts: flip through the word cards, then play the listening quiz. */
 export function Lesson({ topic }: { topic: Topic }) {
   const { profile } = useProfile();
-  const { translated, loading, error, retry } = useTranslatedWords(
-    topic.id,
-    topic.words.map((word) => word.text),
-    profile.learnLanguage,
-    profile.homeLanguage,
+  const translated = topic.words.map((word) =>
+    teachWord(word.text, profile.learnLanguage, profile.homeLanguage),
   );
   const [quizzing, setQuizzing] = useState(false);
 
   function content() {
-    if (error) return <ErrorNote message={error} onRetry={retry} />;
-    if (loading || !translated) return <LoadingMascot label="Mitthu is fetching your words…" />;
     if (quizzing) {
       return (
         <LessonQuiz

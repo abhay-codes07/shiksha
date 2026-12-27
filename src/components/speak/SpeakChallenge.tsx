@@ -8,13 +8,11 @@ import { Art } from "@/components/ui/Art";
 import { buttonStyles } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Confetti } from "@/components/ui/Confetti";
-import { ErrorNote } from "@/components/ui/ErrorNote";
-import { LoadingMascot } from "@/components/ui/LoadingMascot";
 import { Mascot } from "@/components/ui/Mascot";
 import { ALL_WORDS } from "@/content/topics";
 import { useProfile } from "@/hooks/useProfile";
 import { useProgress } from "@/hooks/useProgress";
-import { useTranslatedWords } from "@/hooks/useTranslatedWords";
+import { teachWord } from "@/lib/lessons";
 
 const CHALLENGE_SIZE = 5;
 
@@ -30,15 +28,9 @@ export function SpeakChallenge() {
     { length: CHALLENGE_SIZE },
     (_, index) => ALL_WORDS[(offset + index * 7) % ALL_WORDS.length],
   );
-  const { translated, loading, error, retry } = useTranslatedWords(
-    `speak-${offset}`,
-    words.map((word) => word.text),
-    profile.learnLanguage,
-    profile.homeLanguage,
+  const translated = words.map((word) =>
+    teachWord(word.text, profile.learnLanguage, profile.homeLanguage),
   );
-
-  if (error) return <ErrorNote message={error} onRetry={retry} />;
-  if (loading || !translated) return <LoadingMascot label="Mitthu is picking words for you…" />;
 
   if (done) {
     return (

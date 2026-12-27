@@ -1,7 +1,6 @@
 /**
  * The whole curriculum lives here as plain data: English words with a picture.
- * Sarvam translates each word into the child's chosen language at runtime,
- * so adding a topic or a language never needs new content to be written.
+ * Each word also needs its translations in lessonWords.ts; a test fails if one is missing.
  */
 export type Word = {
   id: string;

@@ -13,12 +13,12 @@ listening and speaking — with a talking parrot, not a textbook.
 
 1. **Voice first.** Every activity is hear-it, say-it. Reading is support, not the gate.
 2. **Any Indian language to any other.** Most apps teach through English. Shiksha teaches
-   through the home language: 11 languages, 110 pairs, no per-language content.
-3. **Five Sarvam products doing real work** — Saaras, Bulbul, Mayura, transliteration and
+   through the home language: 11 languages, 110 pairs, from one checked word list.
+3. **Five Sarvam products doing real work** — Saaras, Bulbul, Mayura, Sarvam Vision and
    Sarvam-105B — each on the main path, none bolted on.
 4. **One environment variable to deploy.** No user database, no auth provider, no queue. Redis is
    optional, for stricter rate limits on a public link.
-5. **Nothing to leak.** No accounts and no stored audio.
+5. **Nothing to leak.** No accounts and no audio or photos kept by Shiksha.
 
 ## Day by day
 
@@ -27,7 +27,7 @@ listening and speaking — with a talking parrot, not a textbook.
 | **Dec 25** | Research, architecture, design system, all five activities working end to end, README | ✅ Done |
 | **Dec 26** | Test with a real Sarvam key in all 11 languages. Tune prompts, speech pace and scoring thresholds. Fix whatever real audio breaks. | ⬜ |
 | **Dec 27** | Read-along stories: each word lights up as it is spoken. New design: 3D pictures, one typeface for every script, motion throughout. | ✅ Done |
-| **Dec 28** | "Snap your textbook": photograph a page, extract it with Sarvam Vision, turn it into a lesson. | ⬜ |
+| **Dec 28** | "Snap your textbook": photograph a page, read it with Sarvam Vision, turn it into a read-along and word practice. Fixed lesson words, rule-based readings, and a checker for everything AI writes. | ✅ Done |
 | **Dec 29** | Polish: sounds, empty and error states, phone and tablet testing. (Rate limits: done early, Dec 26.) Record the demo video. | ⬜ |
 | **Dec 30** | Deploy, make the repo public, submit before the deadline. | ⬜ |
 
@@ -43,7 +43,8 @@ listening and speaking — with a talking parrot, not a textbook.
 
 ## Known limits today
 
-- Some Latin-letter readings of whole story lines come back wrong from the transliteration API.
+- The lesson word list and readings have not been reviewed by native speakers.
+- A meaning that both models get wrong in the same way is not caught.
 - Speech recognition accuracy on young children's voices is unknown until tested.
 - Without Redis, usage limits are counted per server, so a public deployment can exceed them.
-- Translating single words without context can occasionally pick the wrong sense.
+- Sarvam keeps uploaded pages for up to 45 days by default, and its docs show no way to delete them.

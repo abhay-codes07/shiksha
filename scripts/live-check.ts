@@ -2,17 +2,20 @@
  * Live check against the real Sarvam API, through the app's own routes.
  * Start the app first (npm run build && npm run start -- -p 3210), then:
  *
- *   node scripts/live-check.ts http://localhost:3210
+ *   node scripts/live-check.ts http://localhost:3210              every language
+ *   node scripts/live-check.ts http://localhost:3210 hi-IN,ta-IN  some of them
  *
- * For every language it translates a few lesson words, has Bulbul speak each one, sends that
- * audio to Saaras, and scores the transcript — a correct answer should earn three stars, and
- * the audio of a different word should not. It then asks for one story and one chat reply.
+ * For every language it has Bulbul speak a few lesson words, sends that audio to Saaras, and
+ * scores the transcript: a correct answer should earn three stars, and the audio of a different
+ * word should not. It then asks for one story and one chat reply. It takes about a minute.
  */
+import type { LanguageCode } from "../src/lib/languages.ts";
+import { teachWord } from "../src/lib/lessons.ts";
 import { scoreSpeech } from "../src/lib/scoring.ts";
 
 const base = process.argv[2] ?? "http://localhost:3210";
-const only = process.argv[3]?.split(",");
-const LANGUAGES = ["hi-IN", "bn-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN", "en-IN"];
+const only = process.argv[3]?.split(",") as LanguageCode[] | undefined;
+const LANGUAGES: LanguageCode[] = ["hi-IN", "bn-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN", "en-IN"];
 const WORDS = ["Dog", "Mango", "One", "Five", "Thank you", "Red colour", "Mother", "Water"];
 
 type Word = { native: string; roman: string; meaning: string };
@@ -47,9 +50,9 @@ async function listen(audio: Blob, language: string): Promise<string> {
   return ((await response.json()) as { transcript: string }).transcript;
 }
 
-async function checkLanguage(language: string) {
+async function checkLanguage(language: LanguageCode) {
   const home = language === "en-IN" ? "hi-IN" : "en-IN";
-  const { words } = await post<{ words: Word[] }>("/api/words", { words: WORDS, language, homeLanguage: home });
+  const words = WORDS.map((word) => teachWord(word, language, home));
   const natives = words.map((word) => word.native);
   let right = 0;
   let rejected = 0;
@@ -75,34 +78,41 @@ async function checkLanguage(language: string) {
   console.log(`${language}  said correctly → 3★: ${right}/${words.length}   different word → 0–1★: ${rejected}/${words.length}   [${natives.join(", ")}]`);
 }
 
-for (const language of only ?? LANGUAGES) {
-  try {
-    await checkLanguage(language);
-  } catch (error) {
-    failures.push(`${language} ${(error as Error).message}`);
-    console.log(`${language}  FAILED: ${(error as Error).message.slice(0, 200)}`);
-  }
-}
-
-for (const language of only ?? ["hi-IN", "ta-IN", "en-IN"]) {
+async function checkWriting(language: LanguageCode) {
   const home = language === "en-IN" ? "hi-IN" : "en-IN";
   try {
     const story = await post<{ title: string; lines: Word[] }>("/api/story", {
       theme: "animal friends in an Indian jungle helping each other", language, homeLanguage: home,
     });
-    console.log(`\nstory ${language}: "${story.title}" — ${story.lines.length} lines`);
-    for (const line of story.lines) console.log(`   ${line.native}  |  ${line.roman}  |  ${line.meaning}`);
-    if (story.lines.length < 3) failures.push(`${language} story has only ${story.lines.length} lines`);
+    const shown = story.lines.map((line) => `   ${line.native}  |  ${line.roman}  |  ${line.meaning || "(not sure)"}`);
+    console.log(`\nstory ${language}: "${story.title}"\n${shown.join("\n")}`);
+    if (story.lines.length < 4) failures.push(`${language} story has only ${story.lines.length} lines`);
 
     const buddy = await post<{ reply: string; meaning: string }>("/api/buddy", {
       messages: [{ role: "user", content: "Hello Mitthu!" }], language, homeLanguage: home,
     });
     console.log(`buddy ${language}: ${buddy.reply}  |  ${buddy.meaning}`);
   } catch (error) {
-    failures.push(`${language} ${(error as Error).message}`);
+    failures.push(`${language} story/buddy ${(error as Error).message}`);
     console.log(`story/buddy ${language} FAILED: ${(error as Error).message.slice(0, 200)}`);
   }
 }
+
+/** A few languages at a time, which stays inside Sarvam's rate limits. */
+const LANGUAGES_AT_ONCE = 3;
+const queue = [...(only ?? LANGUAGES)];
+
+async function work() {
+  for (let language = queue.shift(); language; language = queue.shift()) {
+    try {
+      await checkLanguage(language);
+    } catch (error) {
+      failures.push(`${language} ${(error as Error).message}`);
+    }
+    await checkWriting(language);
+  }
+}
+await Promise.all(Array.from({ length: LANGUAGES_AT_ONCE }, work));
 
 console.log(`\n${calls} route calls. ${failures.length} problems.`);
 for (const failure of failures) console.log(" - " + failure);

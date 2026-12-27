@@ -3,7 +3,7 @@
  * The browser never talks to Sarvam directly, so the API key stays on the server.
  */
 import type { LanguageCode } from "./languages";
-import type { BuddyMessage, Story, TranslatedWord } from "@/types";
+import type { BookPage, BuddyMessage, Story } from "@/types";
 
 async function postJson<T>(path: string, body: unknown): Promise<T> {
   const response = await fetch(path, {
@@ -51,13 +51,19 @@ export async function transcribe(audio: Blob, language?: LanguageCode): Promise<
   return response.json() as Promise<Heard>;
 }
 
-/** English words → the language being learnt, with a romanised reading (Sarvam Translate). */
-export function fetchWords(
-  words: string[],
+/** A photo of a school book page → its lines and a few words to practise (Sarvam Vision). */
+export async function fetchBookPage(
+  photo: Blob,
   language: LanguageCode,
   homeLanguage: LanguageCode,
-): Promise<{ words: TranslatedWord[] }> {
-  return postJson("/api/words", { words, language, homeLanguage });
+): Promise<BookPage> {
+  const form = new FormData();
+  form.append("photo", photo, "page.jpg");
+  form.append("language", language);
+  form.append("homeLanguage", homeLanguage);
+  const response = await fetch("/api/book", { method: "POST", body: form });
+  if (!response.ok) throw new Error(await readError(response));
+  return response.json() as Promise<BookPage>;
 }
 
 /** A fresh short story at the child's level (Sarvam chat model). */

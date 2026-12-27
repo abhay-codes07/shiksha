@@ -45,17 +45,18 @@ away in the language they already know.
 
 | | Activity | What happens | Sarvam product |
 |---|---|---|---|
-| 🔤 | **Learn words** | 64 everyday words in 8 topics. See the picture, hear the word, say it back. | Mayura · Transliterate · Bulbul |
+| 🔤 | **Learn words** | 64 everyday words in 8 topics. See the picture, hear the word, say it back. | Bulbul · Saaras |
 | 🎤 | **Speak up** | Say a word aloud and earn up to three stars for how close you were. | Saaras |
 | 🎯 | **Listening quiz** | Hear a word and tap the right picture. | Bulbul |
-| 📖 | **Story time** | A brand-new five-line story every time, read aloud with each word lit up as it is spoken. | Sarvam-105B · Mayura · Bulbul |
+| 📖 | **Story time** | A brand-new short story every time, read aloud with each word lit up as it is spoken. | Sarvam-105B · Mayura · Bulbul |
+| 📷 | **Snap your textbook** | Photograph a school book page, read along with it, then practise its words. | Sarvam Vision · Sarvam-105B · Mayura · Bulbul · Saaras |
 | 🦜 | **Chat with Mitthu** | A spoken conversation with a parrot who only answers in the new language. Reply in that language for a bonus star. | Saaras · Sarvam-105B · Mayura · Bulbul |
 | ⭐ | **Stars, streaks, badges** | Gentle rewards that bring a child back the next day. | — |
 
 **11 languages, in any direction:** Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi,
 Gujarati, Punjabi, Odia and English. A Tamil-speaking child can learn Hindi; a Hindi-speaking
-child can learn Kannada. That is 110 language pairs from one small codebase, because **no lesson
-content is hard-coded per language** — Sarvam translates the curriculum on demand.
+child can learn Kannada. That is 110 language pairs from one small codebase, because every
+lesson word is written once per language and any two languages can be paired.
 
 ## How Sarvam AI powers it
 
@@ -63,8 +64,8 @@ content is hard-coded per language** — Sarvam translates the curriculum on dem
 |---|---|---|---|
 | Speech to text | `saaras:v4` | Hearing the child, and detecting which language they spoke | [`src/lib/sarvam/speech.ts`](src/lib/sarvam/speech.ts) |
 | Text to speech | `bulbul:v4-flash` | Mitthu's voice for every word, story line and reply | [`src/lib/sarvam/speech.ts`](src/lib/sarvam/speech.ts) |
-| Translation | `mayura:v1` | Turning the curriculum into the new language, and explaining it in the home language | [`src/lib/sarvam/text.ts`](src/lib/sarvam/text.ts) |
-| Transliteration | — | A Latin-letter reading aid under every word | [`src/lib/sarvam/text.ts`](src/lib/sarvam/text.ts) |
+| Translation | `mayura:v1` | Explaining stories, chats and book pages, and checking what the chat model wrote | [`src/lib/sarvam/text.ts`](src/lib/sarvam/text.ts) |
+| Document reading | Sarvam Vision | Reading the text on a photographed book page | [`src/lib/sarvam/page.ts`](src/lib/sarvam/page.ts) |
 | Chat completion | `sarvam-105b` | Writing stories and Mitthu's replies under child-safety rules | [`src/lib/sarvam/tutor.ts`](src/lib/sarvam/tutor.ts) |
 
 All calls go through the official [`sarvamai`](https://www.npmjs.com/package/sarvamai) SDK.
@@ -80,7 +81,7 @@ flowchart LR
     subgraph Browser["🧒 Browser — React client components"]
         UI["Screens<br/>Learn · Speak · Story · Buddy"]
         Hooks["Hooks<br/>useSpeaker · useRecorder · useSayIt"]
-        Store[("localStorage<br/>profile · stars · lesson cache")]
+        Store[("localStorage<br/>profile · stars · language")]
         UI --> Hooks
         UI <--> Store
     end
@@ -88,22 +89,23 @@ flowchart LR
     subgraph Server["▲ Next.js server — route handlers"]
         Speak["GET /api/speak"]
         Listen["POST /api/listen"]
-        Words["POST /api/words"]
+        Book["POST /api/book"]
         Story["POST /api/story"]
         Buddy["POST /api/buddy"]
         Lib["lib/sarvam<br/>speech · text · tutor"]
-        Speak & Listen & Words & Story & Buddy --> Lib
+        Speak & Listen & Story & Buddy & Book --> Lib
     end
 
     subgraph Sarvam["🇮🇳 Sarvam AI"]
         Bulbul["Bulbul v4 Flash<br/>text to speech"]
         Saaras["Saaras v4<br/>speech to text"]
-        Mayura["Mayura<br/>translate · transliterate"]
+        Mayura["Mayura<br/>translate"]
         LLM["Sarvam-105B<br/>chat"]
+        Vision["Sarvam Vision<br/>read a page"]
     end
 
-    Hooks -- "fetch" --> Speak & Listen & Words & Story & Buddy
-    Lib -- "sarvamai SDK<br/>(API key stays here)" --> Bulbul & Saaras & Mayura & LLM
+    Hooks -- "fetch" --> Speak & Listen & Story & Buddy & Book
+    Lib -- "sarvamai SDK<br/>(API key stays here)" --> Bulbul & Saaras & Mayura & LLM & Vision
 ```
 
 ### The "say it back" loop
@@ -184,26 +186,30 @@ src/
 │   ├── useSpeaker.ts         Play text aloud
 │   ├── useRecorder.ts        Record a short clip
 │   ├── useSayIt.ts           Record → transcribe → score
-│   ├── useTranslatedWords.ts Fetch and cache a lesson
 │   └── useProfile.ts · useProgress.ts
 │
 ├── lib/
 │   ├── sarvam/               The ONLY place that talks to Sarvam (server-only)
 │   │   ├── client.ts         SDK client and model names
 │   │   ├── speech.ts         Bulbul and Saaras
-│   │   ├── text.ts           Mayura and transliteration
+│   │   ├── text.ts           Mayura, and checking meanings
+│   │   ├── page.ts           Sarvam Vision, for book pages
 │   │   └── tutor.ts          Sarvam-105B prompts and safety rules
 │   ├── server/http.ts        Input checks and one error format for all routes
 │   ├── server/usage.ts       Visitor and daily limits on Sarvam calls (unit-tested)
 │   ├── api.ts                Browser helpers for calling our own routes
 │   ├── scoring.ts            Pronunciation score (pure, unit-tested)
 │   ├── quiz.ts               Quiz round builder (pure, unit-tested)
+│   ├── checks.ts             Is this AI-written line right? (pure, unit-tested)
+│   ├── romanize.ts           Latin-letter readings (pure, unit-tested)
+│   ├── lessons.ts            A lesson word in any two languages
 │   ├── readAlong.ts          Which word is being spoken now (pure, unit-tested)
 │   ├── languages.ts          The 11 supported languages
 │   └── storage.ts            A tiny localStorage store
 │
 ├── content/                  The curriculum as plain data
 │   ├── topics.ts             8 topics × 8 words
+│   ├── lessonWords.ts        Those words in ten languages
 │   ├── storyThemes.ts
 │   └── art.ts                Every picture the app needs
 └── types/                    Shapes shared by server and browser
@@ -211,14 +217,22 @@ src/
 
 ## Design decisions
 
-- **Curriculum as data, translation at runtime.** `content/topics.ts` is a list of English
-  words with an emoji, which `scripts/fetch-art.ts` turns into a 3D picture. Adding a topic is a
-  few lines; adding a language is one entry in `languages.ts`, plus its font in `app/fonts.ts`.
+- **Lesson words are fixed, not generated.** `content/topics.ts` lists the English words with an
+  emoji, and `content/lessonWords.ts` holds all ten translations. Live translation once taught
+  "muskmelon" for watermelon and "fair-skinned" for white, so the list was chosen from two
+  translators' answers and corrected by hand. Translated back into English, 634 of 640 match; the
+  other six were checked by hand. No native speaker has reviewed the list yet.
+- **Two models must agree.** For stories, chats and book pages, one Sarvam model says what a line
+  means and another translates it separately. `lib/checks.ts`, plain rules with no AI, compares the
+  two and also checks the script, length, repetition and unsuitable words. A story or chat line that
+  fails is dropped or rewritten; a book line keeps its text, but Mitthu says he is not sure what it
+  means. It cannot catch a mistake that both models make.
+- **Readings by rule.** `lib/romanize.ts` spells out what is written, so a reading can never turn
+  into something else, as the transliteration API's sometimes did.
 - **One Sarvam boundary.** Everything under `lib/sarvam` is marked `server-only`, so the API
   key cannot be bundled into browser code by mistake. Model names live in one constant.
 - **Pay for a word once.** `/api/speak` is a cacheable `GET`, so a CDN serves the same audio to
-  every child after the first request. Lesson translations are cached on the server and shared
-  by every child, then kept on the device too.
+  every child after the first request. Lesson words need no translation call at all.
 - **A bill that cannot run away.** Every route counts its Sarvam calls against a limit per visitor
   and a daily limit for the whole site, both set in `lib/server/usage.ts`.
 - **Scoring by sound, not spelling.** Sarvam has no pronunciation-score API, so `scoring.ts`
@@ -227,7 +241,8 @@ src/
   two labelled sets of 330 answers it disagrees with the teacher label on under 3%, against 36%
   for plain edit distance. Those sets are written transcripts, not real recordings yet.
 - **Safe for children by construction.** No accounts, no ads, no analytics, no user database. Voice
-  clips are forwarded to Sarvam for transcription and never stored by Shiksha. Every prompt to
+  clips are forwarded to Sarvam for transcription and never stored by Shiksha. Book photos are shrunk and stripped of hidden details such as location in the
+  browser, then sent to Sarvam; Shiksha keeps no copy, but Sarvam may keep them for up to 45 days. Every prompt to
   the chat model carries the same child-safety rules, and Mitthu is told never to ask for
   personal details. The child's name stays on the device and is not sent to any API.
   Rate limiting keeps only a hashed IP address, which expires within ten minutes.
@@ -281,17 +296,17 @@ A deployed copy spends your Sarvam credits whenever anyone uses it. Before shari
 |---|---|---|
 | `GET /api/speak` | `?text=…&language=hi-IN` | `audio/mpeg` |
 | `POST /api/listen` | multipart `audio`, optional `language` | `{ transcript, languageCode }` |
-| `POST /api/words` | `{ words[], language, homeLanguage }` | `{ words: [{ native, roman, meaning }] }` |
+| `POST /api/book` | multipart `photo`, `language`, `homeLanguage` | `{ lines: [{ native, roman, meaning }], words: [{ native, roman, meaning }] }` |
 | `POST /api/story` | `{ theme, language, homeLanguage }` | `{ title, lines: [{ native, roman, meaning }] }` |
 | `POST /api/buddy` | `{ messages[], language, homeLanguage }` | `{ reply, meaning }` |
 
 Errors always come back as `{ "error": "a short, friendly sentence" }`. A visitor or site over its
-limit gets a `429` with a `Retry-After` header. `/api/words` accepts only words from the lessons.
+limit gets a `429` with a `Retry-After` header. A `meaning` is empty when it could not be checked.
 
 ## What's next
 
 See [`docs/PLAN.md`](docs/PLAN.md) for the build plan and [`docs/RESEARCH.md`](docs/RESEARCH.md)
-for the research behind it. Next up: a "snap your textbook" mode with Sarvam Vision, and offline lesson packs.
+for the research behind it. Next up: offline lesson packs.
 
 ---
 

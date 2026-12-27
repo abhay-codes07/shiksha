@@ -20,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 pb-32 sm:px-6"
+      className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col overflow-x-clip px-4 pb-32 sm:px-6"
       style={{ "--accent": getLanguage(profile.learnLanguage).color } as CSSProperties}
     >
       <Header />

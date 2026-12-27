@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { ReadAlong } from "@/components/practice/ReadAlong";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { LoadingMascot } from "@/components/ui/LoadingMascot";
 import { tileClass, TilePicture, tileStyle, TileTitle } from "@/components/ui/Tile";
 import { STORY_THEMES, type StoryTheme } from "@/content/storyThemes";
 import { useProfile } from "@/hooks/useProfile";
+import { useProgress } from "@/hooks/useProgress";
 import { fetchStory } from "@/lib/api";
 import type { Story } from "@/types";
-import { StoryReader } from "./StoryReader";
 
 type Status =
   | { step: "pick" }
@@ -19,6 +20,7 @@ type Status =
 /** Pick a theme, then read and listen to a brand-new story in the language being learnt. */
 export function StoryTime() {
   const { profile } = useProfile();
+  const { markStoryRead } = useProgress();
   const [status, setStatus] = useState<Status>({ step: "pick" });
 
   async function writeStory(theme: StoryTheme) {
@@ -40,11 +42,18 @@ export function StoryTime() {
   }
   if (status.step === "reading") {
     return (
-      <StoryReader
-        story={status.story}
+      <ReadAlong
+        title={status.story.title || status.theme.title}
+        titleIsNative={status.story.title !== ""}
+        lines={status.story.lines}
         language={profile.learnLanguage}
-        theme={status.theme}
-        onNewStory={() => setStatus({ step: "pick" })}
+        emoji={status.theme.emoji}
+        color={status.theme.color}
+        finishLabel="I finished the story"
+        finishedTitle="The end!"
+        onFinish={markStoryRead}
+        nextLabel="Another story"
+        onNext={() => setStatus({ step: "pick" })}
       />
     );
   }

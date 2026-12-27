@@ -53,7 +53,7 @@ const NASAL_CONSONANTS = new Set(["n", "m", "ng"]);
 const LATIN_VOWELS = new Set(["a", "e", "i", "o", "u"]);
 
 /** Move a character from any Indian script onto the matching Devanagari character. */
-function toDevanagari(char: string): string {
+export function toDevanagari(char: string): string {
   const code = char.codePointAt(0)!;
   if (code < FIRST_INDIC_BLOCK || code > LAST_INDIC_BLOCK_END) return char;
   return String.fromCodePoint(DEVANAGARI_START + (code % BLOCK_SIZE));
@@ -106,6 +106,9 @@ function indicUnits(token: string): string[] {
       units.push(MARKS[char]);
     }
   });
+  // Bengali and Odia say their unwritten vowel as "o", and may write it at the end or not:
+  // "ଆମ୍ବ" and "ଆମ୍ବୋ", "ভাল" and "ভালো".
+  if (/[\u09cb\u0b4b]$/.test(token) && units.length > 2) units.pop();
   return units;
 }
 

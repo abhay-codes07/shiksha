@@ -76,6 +76,16 @@ export function ProfilePanel() {
           this browser. Voice clips are sent to Sarvam AI to be turned into text and are not stored
           by Shiksha.
         </p>
+        <p className="max-w-prose text-ink-soft">
+          Photos of book pages are also sent to Sarvam AI to be read. Shiksha does not store them,
+          but Sarvam may keep them for up to 45 days, so photograph only the page, with no people
+          or names in it.
+        </p>
+        <p className="max-w-prose text-ink-soft">
+          Lesson words come from a fixed list, never from live AI. Stories, chats and book pages use
+          AI, so two different AI models must agree on what each line means before the meaning is
+          shown. This catches most mistakes but not all. If something looks wrong, trust yourself.
+        </p>
         <Button variant="outline" className="mt-1 self-start" onClick={startOver}>
           Erase everything and start over
         </Button>

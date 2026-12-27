@@ -5,7 +5,7 @@ import { TOPICS } from "./topics.ts";
 export const AVATARS = ["🦁", "🐯", "🐘", "🦚", "🐵", "🦊", "🐼", "🦄"];
 
 /** Rewards and messages drawn by the screens themselves. */
-const SCREEN_ART = ["⭐", "📖", "🌱", "🚀", "🏆", "🎤", "🔤", "🦜", "🙈", "🧭"];
+const SCREEN_ART = ["⭐", "📖", "🌱", "🚀", "🏆", "🎤", "🔤", "🦜", "🙈", "🧭", "📷"];
 
 /** Every picture the app can show. Each needs a file in public/art (scripts/fetch-art.ts). */
 export const ALL_ART: string[] = [

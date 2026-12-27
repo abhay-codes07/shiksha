@@ -8,6 +8,9 @@ import { spendUsage, UsageLimitError } from "./usage";
 /** A problem with the request itself; its message is safe to show to the user. */
 export class BadRequestError extends Error {}
 
+/** The AI's answer failed our checks, so nothing is shown. The message is safe to show. */
+export class NotGoodEnoughError extends Error {}
+
 export function requireLanguage(value: unknown, field: string): LanguageCode {
   if (!isLanguageCode(value)) throw new BadRequestError(`"${field}" is not a supported language.`);
   return value;
@@ -21,23 +24,13 @@ export function requireText(value: unknown, field: string, maxLength: number): s
   return value.trim();
 }
 
-/** Run `tasks` a few at a time, so a burst of calls stays inside Sarvam's rate limits. */
-export async function inBatches<T, R>(
-  items: T[],
-  batchSize: number,
-  task: (item: T) => Promise<R>,
-): Promise<R[]> {
-  const results: R[] = [];
-  for (let start = 0; start < items.length; start += batchSize) {
-    results.push(...(await Promise.all(items.slice(start, start + batchSize).map(task))));
-  }
-  return results;
-}
-
 /** Turns any failure into a short, friendly JSON error with a fitting status code. */
 function toErrorResponse(error: unknown): Response {
   if (error instanceof BadRequestError) {
     return Response.json({ error: error.message }, { status: 400 });
+  }
+  if (error instanceof NotGoodEnoughError) {
+    return Response.json({ error: error.message }, { status: 502 });
   }
   if (error instanceof UsageLimitError) {
     return Response.json(
