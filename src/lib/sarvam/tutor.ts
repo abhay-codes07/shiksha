@@ -16,6 +16,8 @@ If the child raises a worrying or grown-up topic, gently suggest they talk to a 
 const STORY_SENTENCES = 6;
 /** Stories and replies are written at most this many times. Most pass at the first attempt. */
 const ATTEMPTS = 3;
+/** More than any prompt asks for. The model sometimes rambles on, and Mayura refuses over 2,000 characters. */
+const MAX_LINES = 10;
 
 /** A sentence in the language being learnt, with an English meaning that two models agree on. */
 export type CheckedLine = { native: string; english: string };
@@ -71,14 +73,17 @@ async function checkLines(answer: string, language: LanguageCode): Promise<(Chec
   const rows = splitLines(answer)
     .map((row) => row.replace(/^[\d.)#*\-\s]+/, "").split("|").map((part) => part.trim()))
     .filter(([native]) => /\p{L}/u.test(native))
-    .map(([native, meaning = ""]) => ({ native: withEnding(native, meaning, language), meaning }));
+    .map(([native, meaning = ""]) => ({ native: withEnding(native, meaning, language), meaning }))
+    .slice(0, MAX_LINES);
 
-  const translated = await translateLines(rows.map((row) => row.native), language, "en-IN");
-  return rows.map(({ native, meaning }, index) => {
-    // Prompts ask for 8 words; a little over is still easy to read.
-    if (!isCleanLine(native, language, 12) || !isSuitableForChildren(translated[index])) return null;
+  // Prompts ask for 8 words; a little over is still easy to read.
+  const clean = rows.map((row) => row.native).filter((native) => isCleanLine(native, language, 12));
+  const translations = await translateLines(clean, language, "en-IN");
+  return rows.map(({ native, meaning }) => {
+    const translated = translations[clean.indexOf(native)];
+    if (translated === undefined || !isSuitableForChildren(translated)) return null;
     if (language === "en-IN") return { native, english: native };
-    if (!isSuitableForChildren(meaning) || !sameMeaning(meaning, translated[index])) return null;
+    if (!isSuitableForChildren(meaning) || !sameMeaning(meaning, translated)) return null;
     // Both say the same; the chat model says it in better English.
     return { native, english: meaning[0].toUpperCase() + meaning.slice(1) };
   });
