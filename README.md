@@ -249,8 +249,14 @@ npm run dev                    # http://localhost:3000
 
 ## Deploy
 
-Import the repository in [Vercel](https://vercel.com/new), add your `SARVAM_API_KEY`, and the app
-is live. That single environment variable is the only one required.
+1. Import the repository in [Vercel](https://vercel.com/new). Leave the build settings as they are:
+   [`vercel.json`](vercel.json) runs the API in Mumbai, close to Indian users, and stops a stuck
+   request after two minutes. `package.json` picks the Node version.
+2. Under **Environment Variables**, add `SARVAM_API_KEY`. It is the only one required, and it is
+   read only on the server, so never give it a `NEXT_PUBLIC_` name.
+3. Press **Deploy**. If you add or change a variable later, redeploy for it to take effect.
+4. Open the site on a phone, allow the microphone, and try one word, one story and one book page.
+   If it says "Shiksha is not set up yet", the key is missing from that deployment.
 
 A deployed copy spends your Sarvam credits whenever anyone uses it. Before sharing a public link:
 
