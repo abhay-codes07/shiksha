@@ -1,46 +1,88 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Celebration } from "@/components/motion";
-import { Art, buttonStyles, Page } from "@/components/ui";
+import { Art, Button, buttonStyles, DoneBadge, Page, tile, TilePicture, TileTitle } from "@/components/ui";
 import { WordDeck } from "@/components/WordDeck";
-import { ALL_WORDS } from "@/content/topics";
-import { useProfile, useProgress } from "@/hooks/useStore";
+import { SPEAKING_LEVELS, type SpeakingLevel } from "@/content/speakingLevels";
+import { useProfile, useProgress, useSaved } from "@/hooks/useStore";
 import { teachWord } from "@/lib/lessons";
 
-/** Five mixed words to say aloud. The set moves on as the child learns more words. */
-export default function SpeakPage() {
-  const { profile } = useProfile();
-  const { progress } = useProgress();
-  const [done, setDone] = useState(false);
-  // Frozen when the screen opens, so the set does not change while playing.
-  const [offset] = useState(() => progress.learnedWords.length * 3);
-  const words = [0, 1, 2, 3, 4].map((index) => ALL_WORDS[(offset + index * 7) % ALL_WORDS.length]);
+/** `offset` is where in the level's words this set starts, and `card` how far through it the child is. */
+type Challenge = { levelId: string; offset: number; card: number } | null;
 
-  return (
-    <Page>
-      {done ? (
-        <Celebration title="Shabash! Well spoken!">
-          <p className="flex items-center gap-2 text-lg text-ink-soft">
-            You now have <Art emoji="⭐" size={26} /> {progress.stars} stars.
-          </p>
-          <Link href="/buddy" className={`mt-2 ${buttonStyles({ size: "lg" })}`}>Talk to Mitthu <ArrowRight aria-hidden /></Link>
-        </Celebration>
-      ) : (
-        <div className="flex flex-col gap-4">
-          <h1 className="text-3xl font-extrabold">Speaking challenge</h1>
-          <WordDeck
-            words={words}
-            translated={words.map((word) => teachWord(word.text, profile.learnLanguage, profile.homeLanguage))}
-            language={profile.learnLanguage}
-            accent="#5B3DF5"
-            finishLabel="Finish"
-            onFinish={() => setDone(true)}
-          />
+/** Pick a level, then say five things aloud. The set moves on as the child learns more words. */
+function SpeakingChallenge() {
+  const { profile } = useProfile();
+  const { progress, isDone, markDone } = useProgress();
+  // Saved, so a child carries on where they stopped. The set is chosen once, so it does not change while playing.
+  const [challenge, setChallenge] = useSaved<Challenge>(`speak.${profile.learnLanguage}`, null);
+  const [finished, setFinished] = useState(false);
+  const level = SPEAKING_LEVELS.find(({ id }) => id === challenge?.levelId);
+
+  const start = ({ id }: SpeakingLevel) => setChallenge({ levelId: id, offset: progress.learnedWords.length * 3, card: 0 });
+
+  function finish({ id }: SpeakingLevel) {
+    markDone(`speak:${id}`);
+    setChallenge(null);
+    setFinished(true);
+  }
+
+  if (finished) {
+    return (
+      <Celebration title="Shabash! Well spoken!">
+        <p className="flex items-center gap-2 text-lg text-ink-soft">
+          You now have <Art emoji="⭐" size={26} /> {progress.stars} stars.
+        </p>
+        <div className="mt-2 flex flex-wrap justify-center gap-3">
+          <Button variant="outline" size="lg" onClick={() => setFinished(false)}>Pick a level</Button>
+          <Link href="/buddy" className={buttonStyles({ size: "lg" })}>Talk to Mitthu <ArrowRight aria-hidden /></Link>
         </div>
-      )}
-    </Page>
+      </Celebration>
+    );
+  }
+  if (!challenge || !level) {
+    return (
+      <div className="flex flex-col gap-5">
+        <h1 className="text-3xl font-extrabold sm:text-4xl">Speaking challenge</h1>
+        <div className="grid gap-3 sm:grid-cols-3 sm:gap-5">
+          {SPEAKING_LEVELS.map((level, index) => (
+            <button key={level.id} type="button" onClick={() => start(level)} {...tile(level.color, index)}>
+              {isDone(`speak:${level.id}`) && <DoneBadge />}
+              <TilePicture emoji={level.emoji} />
+              <TileTitle color={level.color}>{level.title}</TileTitle>
+              <span className="mt-1 leading-snug text-ink-soft">{level.note}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const words = [0, 1, 2, 3, 4].map((index) => level.words[(challenge.offset + index * 7) % level.words.length]);
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <Button variant="outline" aria-label="All levels" onClick={() => setChallenge(null)}><ArrowLeft size={20} aria-hidden /></Button>
+        <Art emoji={level.emoji} size={48} />
+        <h1 className="text-2xl font-extrabold sm:text-3xl">{level.title}</h1>
+      </div>
+      <WordDeck
+        words={words}
+        translated={words.map((word) => teachWord(word.text, profile.learnLanguage, profile.homeLanguage))}
+        language={profile.learnLanguage}
+        accent={level.color}
+        index={challenge.card}
+        onTurn={(card) => setChallenge({ ...challenge, card })}
+        finishLabel="Finish"
+        onFinish={() => finish(level)}
+      />
+    </div>
   );
+}
+
+export default function SpeakPage() {
+  return <Page><SpeakingChallenge /></Page>;
 }

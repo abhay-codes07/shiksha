@@ -1,4 +1,4 @@
-import { RotateCcw } from "lucide-react";
+import { Check, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { ViewTransition, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import { artFile } from "@/content/art";
@@ -93,9 +93,18 @@ export const tint = (color: string) => `oklch(from ${color} 0.94 0.045 h)`;
 /** The look shared by the topic and story tiles; put it on a link or a button. */
 export const tile = (color: string, index: number) => ({
   className:
-    "group flex w-full flex-col items-start rounded-3xl p-4 text-left transition duration-300 ease-glide animate-rise hover:-translate-y-1 hover:shadow-lift active:scale-[0.97] sm:p-5",
+    "group relative flex w-full flex-col items-start rounded-3xl p-4 text-left transition duration-300 ease-glide animate-rise hover:-translate-y-1 hover:shadow-lift active:scale-[0.97] sm:p-5",
   style: { backgroundColor: tint(color), animationDelay: `${index * 45}ms` },
 });
+
+/** The tick on a tile whose task has been finished. */
+export function DoneBadge() {
+  return (
+    <span className="absolute top-4 left-4 flex items-center gap-1 rounded-full bg-leaf py-1 pr-2.5 pl-2 text-sm font-bold text-white animate-pop">
+      <Check size={16} strokeWidth={3} aria-hidden /> Done
+    </span>
+  );
+}
 
 export function TilePicture({ emoji }: { emoji: string }) {
   return (

@@ -2,73 +2,51 @@
 
 import { useSyncExternalStore } from "react";
 import type { LanguageCode } from "@/lib/languages";
+import { localStore } from "@/lib/localStore";
 import { withStreak } from "@/lib/streak";
 
-/** Everything a child does stays in their own browser: there are no accounts and no database. */
-function createLocalStore<T>(key: string, initial: T) {
-  const listeners = new Set<() => void>();
-  let cached: T | undefined;
-
-  function read(): T {
-    if (cached !== undefined) return cached;
-    try {
-      cached = { ...initial, ...JSON.parse(window.localStorage.getItem(key) ?? "{}") };
-    } catch {
-      cached = initial;
-    }
-    return cached as T;
-  }
-
-  function set(next: T) {
-    cached = next;
-    try {
-      window.localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      // Storage can be full or blocked; the app still works for this session.
-    }
-    listeners.forEach((listener) => listener());
-  }
-
-  function subscribe(listener: () => void) {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  }
-
-  return { read, set, reset: () => set(initial), use: () => useSyncExternalStore(subscribe, read, () => initial) };
+/** Like useState, but kept in this browser under `name`, so it is still there after a refresh. */
+export function useSaved<T>(name: string, initial: T): [T, (next: T) => void] {
+  const store = localStore(name, initial);
+  return [useSyncExternalStore(store.subscribe, store.read, () => initial), store.set];
 }
 
 type Profile = { ready: boolean; name: string; avatar: string; homeLanguage: LanguageCode; learnLanguage: LanguageCode };
 
-const profiles = createLocalStore<Profile>("shiksha.profile", {
-  ready: false, name: "", avatar: "🦁", homeLanguage: "en-IN", learnLanguage: "hi-IN",
-});
+const NEW_PROFILE: Profile = { ready: false, name: "", avatar: "🦁", homeLanguage: "en-IN", learnLanguage: "hi-IN" };
 const subscribeNever = () => () => {};
 
 export function useProfile() {
+  const [profile, setProfile] = useSaved("profile", NEW_PROFILE);
   return {
-    profile: profiles.use(),
+    profile,
     /** False during server render, before the browser's saved profile is read. */
     loaded: useSyncExternalStore(subscribeNever, () => true, () => false),
-    saveProfile: (next: Omit<Profile, "ready">) => profiles.set({ ...next, ready: true }),
-    resetProfile: profiles.reset,
+    saveProfile: (next: Omit<Profile, "ready">) => setProfile({ ...next, ready: true }),
   };
 }
 
-const progresses = createLocalStore("shiksha.progress", {
+const NO_PROGRESS = {
   stars: 0,
   streak: 0,
   lastPlayedDay: "",
   /** Keys look like "hi-IN:animals-3" so progress is tracked per language. */
   learnedWords: [] as string[],
+  /** Finished tasks, also per language: "hi-IN:lesson:animals", "hi-IN:speak:easy", "hi-IN:story:jungle". */
+  completed: [] as string[],
   storiesRead: 0,
-});
+};
+const progresses = localStore("progress", NO_PROGRESS);
+
+export type Task = `${"lesson" | "speak" | "story"}:${string}`;
 
 export function useProgress() {
-  const progress = progresses.use();
-  const { learnLanguage } = profiles.use();
+  const [progress] = useSaved("progress", NO_PROGRESS);
+  const { learnLanguage } = useProfile().profile;
   return {
     progress,
     isLearned: (wordId: string) => progress.learnedWords.includes(`${learnLanguage}:${wordId}`),
+    isDone: (task: Task) => progress.completed.includes(`${learnLanguage}:${task}`),
     addStars(count: number) {
       const current = progresses.read();
       progresses.set({ ...withStreak(current), stars: current.stars + count });
@@ -78,10 +56,14 @@ export function useProgress() {
       if (current.learnedWords.includes(wordKey)) return;
       progresses.set({ ...withStreak(current), learnedWords: [...current.learnedWords, wordKey] });
     },
+    markDone(task: Task) {
+      const current = progresses.read();
+      const completed = [...new Set([...current.completed, `${learnLanguage}:${task}`])];
+      progresses.set({ ...withStreak(current), completed });
+    },
     markStoryRead() {
       const current = progresses.read();
       progresses.set({ ...withStreak(current), storiesRead: current.storiesRead + 1 });
     },
-    resetProgress: progresses.reset,
   };
 }

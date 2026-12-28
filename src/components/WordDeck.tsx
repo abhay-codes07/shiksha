@@ -21,15 +21,23 @@ type WordDeckProps = {
   translated: TranslatedWord[];
   language: LanguageCode;
   accent: string;
+  /** Which card is showing. The screen that owns the deck keeps it, so it can be saved. */
+  index: number;
+  onTurn: (index: number) => void;
   finishLabel: string;
   onFinish: () => void;
 };
 
 /** Steps through a set of words one practice card at a time. */
-export function WordDeck({ words, translated, language, accent, finishLabel, onFinish }: WordDeckProps) {
-  const [{ index, direction }, setPlace] = useState({ index: 0, direction: 1 });
+export function WordDeck({ words, translated, language, accent, index: place, onTurn, finishLabel, onFinish }: WordDeckProps) {
+  const [direction, setDirection] = useState(1);
+  // A saved place could be past the end if the set has become shorter since.
+  const index = Math.min(place, words.length - 1);
   const word = words[index];
-  const turn = (step: 1 | -1) => setPlace({ index: index + step, direction: step });
+  function turn(step: 1 | -1) {
+    setDirection(step);
+    onTurn(index + step);
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -103,8 +111,9 @@ function PracticeCard({ wordKey, emoji, word, language, accent, others }: Practi
   }
 
   const problem = error ?? recorder.error ?? speaker.error;
-  // Some languages build very long words; those are set smaller so they stay on one line.
-  const isLong = splitWords(word.native).some((part) => part.length > 9);
+  // Some languages build very long words; those are set smaller so they stay on one line. So are sentences.
+  const parts = splitWords(word.native);
+  const isLong = parts.length > 3 || parts.some((part) => part.length > 9);
 
   return (
     <Card className="overflow-hidden p-0! sm:p-0!">

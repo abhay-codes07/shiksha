@@ -1,3 +1,4 @@
+import { SPEAKING_LEVELS } from "./speakingLevels.ts";
 import { STORY_THEMES } from "./storyThemes.ts";
 import { TOPICS } from "./topics.ts";
 
@@ -8,6 +9,7 @@ export const AVATARS = ["🦁", "🐯", "🐘", "🦚", "🐵", "🦊", "🐼", 
 export const ALL_ART = [
   ...new Set([
     ...TOPICS.flatMap((topic) => [topic.emoji, ...topic.words.map((word) => word.emoji)]),
+    ...SPEAKING_LEVELS.flatMap((level) => [level.emoji, ...level.words.map((word) => word.emoji)]),
     ...STORY_THEMES.map((theme) => theme.emoji),
     ...AVATARS,
     ..."⭐ 📖 🌱 🚀 🏆 🎤 🔤 🦜 🙈 🧭 📷".split(" "),

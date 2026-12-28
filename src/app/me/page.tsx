@@ -3,6 +3,7 @@
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { Art, Button, Card, Page } from "@/components/ui";
 import { useProfile, useProgress } from "@/hooks/useStore";
+import { eraseEverything } from "@/lib/localStore";
 
 const BADGES = [
   { emoji: "🌱", title: "First steps", stars: 5 },
@@ -12,13 +13,12 @@ const BADGES = [
 
 /** Change the language being learnt, see badges, or start afresh. */
 export default function ProfilePage() {
-  const { profile, saveProfile, resetProfile } = useProfile();
-  const { progress, resetProgress } = useProgress();
+  const { profile, saveProfile } = useProfile();
+  const { progress } = useProgress();
 
   function startOver() {
-    if (!window.confirm("Erase your name, stars and progress from this device?")) return;
-    resetProgress();
-    resetProfile();
+    if (!window.confirm("Erase your name, stars, stories, chats and progress from this device?")) return;
+    eraseEverything();
   }
 
   return (
@@ -65,8 +65,8 @@ export default function ProfilePage() {
         <Card className="flex flex-col gap-3">
           <h2 className="text-xl font-extrabold">For grown-ups</h2>
           <p className="max-w-prose text-ink-soft">
-            Shiksha has no accounts, ads or tracking. The name, stars and progress are saved only in
-            this browser. Voice clips are sent to Sarvam AI to be turned into text and are not stored
+            Shiksha has no accounts, ads or tracking. The name, stars, progress, open story or book text,
+            and chats with Mitthu are saved only in this browser, and clearing its data erases them. Voice clips are sent to Sarvam AI to be turned into text and are not stored
             by Shiksha.
           </p>
           <p className="max-w-prose text-ink-soft">

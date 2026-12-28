@@ -45,11 +45,11 @@ away in the language they already know.
 
 | | Activity | What happens | Sarvam product |
 |---|---|---|---|
-| 🔤 | **Learn words** | 64 everyday words in 8 topics. See the picture, hear the word, say it back. | Bulbul · Saaras |
-| 🎤 | **Speak up** | Say a word aloud and earn up to three stars for how close you were. | Saaras |
+| 🔤 | **Learn words** | 66 everyday words in 8 topics. See the picture, hear the word, say it back. | Bulbul · Saaras |
+| 🎤 | **Speak up** | Pick easy (words), medium (phrases) or hard (sentences), say it aloud and earn up to three stars for how close you were. | Saaras |
 | 🎯 | **Listening quiz** | Hear a word and tap the right picture. | Bulbul |
 | 📖 | **Story time** | A brand-new short story every time, read aloud with each word lit up as it is spoken. | Sarvam-105B · Mayura · Bulbul |
-| 📷 | **Snap your textbook** | Photograph a school book page, read along with it, then practise its words. | Sarvam Vision · Sarvam-105B · Mayura · Bulbul · Saaras |
+| 📷 | **Snap your textbook** | Photograph up to five school book pages, put them in order, read along with each, then practise their words. Also on the story screen. | Sarvam Vision · Sarvam-105B · Mayura · Bulbul · Saaras |
 | 🦜 | **Chat with Mitthu** | A spoken conversation with a parrot who only answers in the new language. Reply in that language for a bonus star. | Saaras · Sarvam-105B · Mayura · Bulbul |
 | ⭐ | **Stars, streaks, badges** | Gentle rewards that bring a child back the next day. | — |
 
@@ -73,15 +73,15 @@ All calls go through the official [`sarvamai`](https://www.npmjs.com/package/sar
 ## Architecture
 
 The browser never talks to Sarvam. It calls five small API routes on the same Next.js app, and
-those routes hold the API key and call Sarvam. There is no user database: a child's progress
-lives in their own browser.
+those routes hold the API key and call Sarvam. There is no user database: a child's
+progress, open activities and chats live in their own browser, through `lib/localStore.ts`.
 
 ```mermaid
 flowchart LR
     subgraph Browser["🧒 Browser — React client components"]
         UI["Screens<br/>Learn · Speak · Story · Buddy"]
         Hooks["Hooks<br/>useSpeaker · useRecorder · useSayIt"]
-        Store[("localStorage<br/>profile · stars · language")]
+        Store[("localStorage<br/>profile · progress · open activities")]
         UI --> Hooks
         UI <--> Store
     end
@@ -170,6 +170,7 @@ src/
 ├── components/               Pieces that several screens share
 │   ├── ui.tsx                Button, Card, Stars, tiles …
 │   ├── motion.tsx            Mitthu, confetti, drifting letters
+│   ├── BookLink.tsx          The tile that opens the textbook reader
 │   ├── AppShell.tsx          Header, navigation, and onboarding for a new child
 │   └── WordDeck · ReadAlong · Lesson · MicButton · Sound · Onboarding · LanguagePicker
 ├── hooks/                    useSpeaker · useRecorder · useStore (profile and progress)
@@ -181,8 +182,8 @@ src/
 │   ├── checks.ts             Is this AI-written line right?
 │   ├── scoring.ts            Pronunciation score, with sounds.ts and numbers.ts
 │   ├── romanize.ts           Latin-letter readings
-│   └── languages · lessons · quiz · readAlong · streak · text · shrinkPhoto
-├── content/                  The curriculum as plain data: topics, their translations, story themes
+│   └── languages · lessons · quiz · readAlong · streak · text · shrinkPhoto · bookPages · localStore
+├── content/                  The curriculum as plain data: topics, speaking levels, their translations, story themes
 └── types/                    Shapes shared by server and browser
 ```
 
@@ -193,6 +194,7 @@ src/
   "muskmelon" for watermelon and "fair-skinned" for white, so the list was chosen from two
   translators' answers and corrected by hand. Translated back into English, 634 of 640 match; the
   other six were checked by hand. No native speaker has reviewed the list yet.
+  The medium and hard speaking phrases, in `content/speakingLevels.ts`, have had neither check.
 - **Two models must agree.** For stories, chats and book pages, one Sarvam model says what a line
   means and another translates it separately. `lib/checks.ts`, plain rules with no AI, compares the
   two and also checks the script, length, repetition and unsuitable words. A story or chat line that

@@ -1,19 +1,24 @@
 "use client";
 
+import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MicButton } from "@/components/MicButton";
 import { LetterField, Mascot } from "@/components/motion";
 import { SoundIcon, SpokenText, TypingDots } from "@/components/Sound";
-import { Art, Page } from "@/components/ui";
+import { Art, Button, Page } from "@/components/ui";
 import { useRecorder } from "@/hooks/useRecorder";
 import { useSpeaker, type Speaker } from "@/hooks/useSpeaker";
-import { useProfile, useProgress } from "@/hooks/useStore";
+import { useProfile, useProgress, useSaved } from "@/hooks/useStore";
 import { errorText, fetchBuddyReply, transcribe } from "@/lib/api";
 import { getLanguage, type LanguageCode } from "@/lib/languages";
 import type { BuddyMessage } from "@/types";
 
 /** `meaning` is Mitthu's reply explained in the child's home language. */
 type ChatLine = BuddyMessage & { meaning?: string };
+
+const NO_LINES: ChatLine[] = [];
+/** Older lines are let go, so a long friendship does not fill up the browser's storage. */
+const MAX_SAVED_LINES = 60;
 
 const STARTERS = ["Hello Mitthu!", "Tell me a joke", "What is your favourite fruit?", "Ask me a question"];
 
@@ -23,7 +28,7 @@ export default function BuddyPage() {
   const { addStars } = useProgress();
   const recorder = useRecorder();
   const speaker = useSpeaker();
-  const [lines, setLines] = useState<ChatLine[]>([]);
+  const [lines, setLines] = useSaved(`chat.${learnLanguage}.${homeLanguage}`, NO_LINES);
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [praise, setPraise] = useState(false);
@@ -48,7 +53,7 @@ export default function BuddyPage() {
 
   /** Two stars when the child answered in the language they are learning. */
   async function send(content: string, stars: number) {
-    const history: ChatLine[] = [...lines, { role: "user", content }];
+    const history: ChatLine[] = [...lines, { role: "user" as const, content }].slice(-MAX_SAVED_LINES);
     setLines(history);
     setError(null);
     // Only recent turns are sent, which keeps replies fast and the request small.
@@ -57,6 +62,13 @@ export default function BuddyPage() {
     setLines([...history, { role: "assistant", content: reply, meaning }]);
     addStars(stars);
     speaker.speak(reply, learnLanguage);
+  }
+
+  function startAgain() {
+    speaker.stop();
+    setLines(NO_LINES);
+    setPraise(false);
+    setError(null);
   }
 
   function listen() {
@@ -103,6 +115,9 @@ export default function BuddyPage() {
             </div>
           )}
           {lines.map((line, index) => <ChatBubble key={index} line={line} language={learnLanguage} speaker={speaker} />)}
+          {lines.length > 0 && !thinking && !recorder.stream && (
+            <Button variant="outline" className="self-center" onClick={startAgain}><RotateCcw size={20} aria-hidden /> New chat</Button>
+          )}
           {praise && !thinking && (
             <p className="flex items-center gap-2 self-end font-bold text-leaf animate-pop">
               <Art emoji="⭐" size={26} /> You spoke in {language.name}! Bonus star!

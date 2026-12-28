@@ -3,6 +3,7 @@
 import { ArrowRight, BookOpen, Flame, Languages } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BookLink } from "@/components/BookLink";
 import { CountUp, LetterField, Mascot } from "@/components/motion";
 import { Art, buttonStyles, Page, tint } from "@/components/ui";
 import { ALL_WORDS, TOPICS } from "@/content/topics";
@@ -15,14 +16,16 @@ const ACTIVITIES = [
   { href: "/story", title: "Story time", note: "A new story every time", emoji: "📖", color: "#0B7A6F" },
   { href: "/buddy", title: "Chat with Mitthu", note: "Talk to your parrot friend", emoji: "🦜", color: "#1F7A3A" },
 ];
-const BOOK_COLOR = "#1E62C4";
 
 export default function HomePage() {
   const { profile } = useProfile();
-  const { progress, isLearned } = useProgress();
+  const { progress, isLearned, isDone } = useProgress();
   const language = getLanguage(profile.learnLanguage);
   const learned = ALL_WORDS.filter((word) => isLearned(word.id)).length;
-  const nextTopic = TOPICS.find((topic) => topic.words.some((word) => !isLearned(word.id))) ?? TOPICS[0];
+  // First a lesson not finished yet, then one with words still to say well.
+  const unlearned = TOPICS.filter((topic) => topic.words.some((word) => !isLearned(word.id)));
+  const nextTopic = unlearned.find((topic) => !isDone(`lesson:${topic.id}`)) ?? unlearned[0] ?? TOPICS[0];
+  const started = learned > 0 || TOPICS.some((topic) => isDone(`lesson:${topic.id}`));
 
   return (
     <Page>
@@ -35,7 +38,7 @@ export default function HomePage() {
               <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Hi {profile.name}</h1>
               <p className="mt-1 text-lg text-white/85">Ready to learn {language.name} today?</p>
               <Link href={`/learn/${nextTopic.id}`} className={`mt-5 ${buttonStyles({ size: "lg" })}`}>
-                {learned > 0 ? "Keep learning" : "Start learning"} <ArrowRight aria-hidden />
+                {started ? "Keep learning" : "Start learning"} <ArrowRight aria-hidden />
               </Link>
             </div>
             <Mascot size={220} className="-ml-8 -mr-4 h-32 w-32 self-center sm:mr-6 sm:h-52 sm:w-52" />
@@ -69,22 +72,7 @@ export default function HomePage() {
           ))}
         </div>
 
-        <Link
-          href="/book"
-          className="group flex items-center gap-4 rounded-3xl p-4 transition duration-300 ease-glide animate-rise hover:-translate-y-1 hover:shadow-lift active:scale-[0.98] sm:gap-6 sm:px-6"
-          style={{ backgroundColor: tint(BOOK_COLOR), animationDelay: "280ms" }}
-        >
-          <Art
-            emoji="📷"
-            size={104}
-            className="h-20 w-20 transition-transform duration-500 ease-spring group-hover:scale-115 group-hover:-rotate-6"
-          />
-          <span className="flex-1">
-            <span className="block text-xl leading-tight font-extrabold sm:text-2xl" style={{ color: BOOK_COLOR }}>Snap your textbook</span>
-            <span className="mt-1 block leading-snug text-ink-soft">Take a photo of a page and Mitthu reads it with you</span>
-          </span>
-          <ArrowRight className="shrink-0 text-ink-soft" aria-hidden />
-        </Link>
+        <BookLink delay={280} />
       </div>
     </Page>
   );

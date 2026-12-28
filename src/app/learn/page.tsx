@@ -3,13 +3,13 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import { Page, tile, TilePicture, TileTitle } from "@/components/ui";
+import { DoneBadge, Page, tile, TilePicture, TileTitle } from "@/components/ui";
 import { TOPICS } from "@/content/topics";
 import { useProgress } from "@/hooks/useStore";
 
 /** Every topic as a big tappable tile, with how many of its words are learnt. */
 export default function LearnPage() {
-  const { isLearned } = useProgress();
+  const { isLearned, isDone } = useProgress();
   return (
     <Page>
       <div className="flex flex-col gap-5">
@@ -19,6 +19,7 @@ export default function LearnPage() {
             const learned = words.filter((word) => isLearned(word.id)).length;
             return (
               <Link key={id} href={`/learn/${id}`} {...tile(color, index)}>
+                {isDone(`lesson:${id}`) && <DoneBadge />}
                 {/* The picture flies from here into the lesson's title. */}
                 <ViewTransition name={`topic-${id}`} share="picture" default="none">
                   <span className="self-end"><TilePicture emoji={emoji} /></span>

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { ALL_ART, artFile } from "../src/content/art.ts";
+import { moveItem, wordsFromPages } from "../src/lib/bookPages.ts";
 import { buildQuizRounds } from "../src/lib/quiz.ts";
 import { wordAt, wordStarts } from "../src/lib/readAlong.ts";
 import { dayKey, withStreak } from "../src/lib/streak.ts";
@@ -118,4 +119,20 @@ test("ordinary writing is left alone", () => {
   for (const text of ["Wait... what?", "Hello.", "मुझे कुत्ते पसंद हैं।"]) {
     assert.equal(tidyTranslation(text), text);
   }
+});
+
+test("a page moves one place, and never past either end", () => {
+  assert.deepEqual(moveItem(["a", "b", "c"], 2, -1), ["a", "c", "b"]);
+  assert.deepEqual(moveItem(["a", "b", "c"], 0, 1), ["b", "a", "c"]);
+  assert.deepEqual(moveItem(["a", "b"], 0, -1), ["a", "b"]);
+  assert.deepEqual(moveItem(["a", "b"], 1, 1), ["a", "b"]);
+});
+
+test("practice words come from every page, each word once", () => {
+  const page = (...words: string[]) => ({ lines: [], words: words.map((native) => ({ native, roman: "", meaning: "" })) });
+  const natives = (...pages: ReturnType<typeof page>[]) => wordsFromPages(pages).map((word) => word.native);
+  assert.deepEqual(natives(page("a", "b"), page("c", "a")), ["a", "c", "b"]);
+  assert.equal(natives(page(..."abcdef"), page(..."ghijkl"), page("m")).length, 10);
+  assert.ok(natives(page(..."abcdef"), page(..."ghijkl"), page("m")).includes("m"));
+  assert.deepEqual(natives(page(), page()), []);
 });

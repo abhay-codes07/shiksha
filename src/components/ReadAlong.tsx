@@ -10,6 +10,10 @@ import { Confetti } from "./motion";
 import { SoundIcon, SpokenText } from "./Sound";
 import { Art, Button, Card, Stars, tint } from "./ui";
 
+/** How far the child has got: which lines they have heard, and whether they finished. */
+export type Reading = { heard: number[]; finished: boolean };
+export const NOT_STARTED: Reading = { heard: [], finished: false };
+
 type ReadAlongProps = {
   title: string;
   /** False when the title is in English rather than the language being learnt. */
@@ -18,6 +22,8 @@ type ReadAlongProps = {
   language: LanguageCode;
   emoji: string;
   color: string;
+  reading: Reading;
+  onReading: (reading: Reading) => void;
   finishLabel: string;
   finishedTitle: string;
   onFinish?: () => void;
@@ -27,22 +33,21 @@ type ReadAlongProps = {
 
 /** A story or book page, line by line. Tap a line to hear it; meanings can be shown or hidden. */
 export function ReadAlong({
-  title, titleIsNative, lines, language, emoji, color, finishLabel, finishedTitle, onFinish, nextLabel, onNext,
+  title, titleIsNative, lines, language, emoji, color, reading, onReading, finishLabel, finishedTitle, onFinish, nextLabel, onNext,
 }: ReadAlongProps) {
   const speaker = useSpeaker();
   const { addStars } = useProgress();
   const [showMeaning, setShowMeaning] = useState(false);
-  const [heard, setHeard] = useState<number[]>([]);
-  const [finished, setFinished] = useState(false);
+  const { heard, finished } = reading;
   const heardAll = heard.length === lines.length;
 
   function playLine(index: number) {
     speaker.speak(lines[index].native, language);
-    if (!heard.includes(index)) setHeard([...heard, index]);
+    if (!heard.includes(index)) onReading({ ...reading, heard: [...heard, index] });
   }
 
   function finish() {
-    setFinished(true);
+    onReading({ ...reading, finished: true });
     addStars(3);
     onFinish?.();
   }
