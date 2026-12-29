@@ -75,6 +75,7 @@ export default function HomePage() {
 
         <WideLink href="/remember" emoji="🙈" title="Mitthu forgot!" note="Teach him five words you know, once a day" color="#8B2FC9" delay={280} />
         <BookLink delay={340} />
+        <WideLink href="/family" emoji="❤️" title="Send to family" note="Make a card with a word you can say" color="#C7295F" delay={400} />
       </div>
     </Page>
   );

@@ -54,6 +54,7 @@ away in the language they already know.
 | 📷 | **Snap your textbook** | Photograph up to five school book pages, put them in order, read along with each, then practise their words. Also on the story screen. | Sarvam Vision · Sarvam-105B · Mayura · Bulbul · Saaras |
 | 🦜 | **Chat with Mitthu** | A spoken conversation with a parrot who only answers in the new language. Reply in that language for a bonus star. | Saaras · Sarvam-105B · Mayura · Bulbul |
 | 🙈 | **Mitthu forgot!** | Once a day Mitthu forgets five words the child has learnt, and the child teaches them back from memory. | Saaras · Bulbul |
+| 💌 | **Send to family** | Turn a word the child can say into a picture card for WhatsApp. It is drawn on the device, and a grown-up chooses who gets it. | — |
 | ⭐ | **Stars, streaks, badges** | Gentle rewards that bring a child back the next day. | — |
 
 **11 languages, in any direction:** Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi,
@@ -166,7 +167,7 @@ Each folder has one job, and a file rarely needs to know about anything outside 
 
 ```
 src/
-├── app/                      One page file per screen: home, learn, speak, story, book, buddy, remember, me
+├── app/                      One page file per screen: home, learn, speak, story, book, buddy, remember, family, me
 │   ├── api/                  speak · listen · story · buddy · book
 │   ├── fonts.ts              One typeface for all eleven languages
 │   └── globals.css           Design tokens and animations
@@ -225,7 +226,8 @@ src/
   clips are forwarded to Sarvam for transcription and never stored by Shiksha. Book photos are shrunk and stripped of hidden details such as location in the
   browser, then sent to Sarvam; Shiksha keeps no copy, but Sarvam may keep them for up to 45 days. Every prompt to
   the chat model carries the same child-safety rules, and Mitthu is told never to ask for
-  personal details. The child's name stays on the device and is not sent to any API.
+  personal details. The child's name stays on the device and is not sent to any API; it is on a family card, which leaves the device
+  only if someone shares it.
   Rate limiting keeps only a hashed IP address, which expires within ten minutes.
 - **The scripts are the artwork.** Each language brings its own colour and its own drifting letters,
   and one typeface family, Anek, is drawn for all ten Indian scripts and Latin. The child's voice
