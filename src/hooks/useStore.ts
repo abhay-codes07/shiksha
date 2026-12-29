@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { LanguageCode } from "@/lib/languages";
+import { chosenLanguages, type Learning } from "@/lib/learning";
 import { localStore } from "@/lib/localStore";
 import { currentStreak, withStreak } from "@/lib/streak";
 import { earnWordStars, type WordStars } from "@/lib/wordStars";
@@ -12,15 +13,15 @@ export function useSaved<T>(name: string, initial: T): [T, (next: T) => void] {
   return [useSyncExternalStore(store.subscribe, store.read, () => initial), store.set];
 }
 
-type Profile = { ready: boolean; name: string; avatar: string; homeLanguage: LanguageCode; learnLanguage: LanguageCode };
+type Profile = Learning & { ready: boolean; name: string; avatar: string; homeLanguage: LanguageCode };
 
-const NEW_PROFILE: Profile = { ready: false, name: "", avatar: "🦁", homeLanguage: "en-IN", learnLanguage: "hi-IN" };
+const NEW_PROFILE: Profile = { ready: false, name: "", avatar: "🦁", homeLanguage: "en-IN", learnLanguages: [], learnLanguage: "hi-IN" };
 const subscribeNever = () => () => {};
 
 export function useProfile() {
   const [profile, setProfile] = useSaved("profile", NEW_PROFILE);
   return {
-    profile,
+    profile: { ...profile, learnLanguages: chosenLanguages(profile) },
     /** False during server render, before the browser's saved profile is read. */
     loaded: useSyncExternalStore(subscribeNever, () => true, () => false),
     saveProfile: (next: Omit<Profile, "ready">) => setProfile({ ...next, ready: true }),

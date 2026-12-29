@@ -3,6 +3,7 @@
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { Art, Button, Card, Page } from "@/components/ui";
 import { useProfile, useProgress } from "@/hooks/useStore";
+import { toggleLanguage } from "@/lib/learning";
 import { eraseEverything } from "@/lib/localStore";
 
 const BADGES = [
@@ -53,21 +54,23 @@ export default function ProfilePage() {
           </div>
         </Card>
 
-        <Card className="flex flex-col gap-4">
+        <Card id="learning" className="flex scroll-mt-4 flex-col gap-4">
           <h2 className="text-xl font-extrabold">I am learning</h2>
+          <p className="text-ink-soft">Pick as many as you like. Your stars and words are kept if you take one away.</p>
           <LanguagePicker
-            value={profile.learnLanguage}
-            exclude={profile.homeLanguage}
-            onChange={(learnLanguage) => saveProfile({ ...profile, learnLanguage })}
+            multiple
+            chosen={profile.learnLanguages}
+            exclude={[profile.homeLanguage]}
+            onPick={(code) => saveProfile({ ...profile, ...toggleLanguage(profile, code) })}
           />
         </Card>
 
         <Card className="flex flex-col gap-4">
           <h2 className="text-xl font-extrabold">I speak at home</h2>
           <LanguagePicker
-            value={profile.homeLanguage}
-            exclude={profile.learnLanguage}
-            onChange={(homeLanguage) => saveProfile({ ...profile, homeLanguage })}
+            chosen={[profile.homeLanguage]}
+            exclude={profile.learnLanguages}
+            onPick={(homeLanguage) => saveProfile({ ...profile, homeLanguage })}
           />
         </Card>
 

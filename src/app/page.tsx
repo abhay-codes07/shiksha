@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Flame, Languages } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BookLink } from "@/components/BookLink";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { WideLink } from "@/components/WideLink";
 import { CountUp, LetterField, Mascot } from "@/components/motion";
 import { Art, buttonStyles, Page, tint } from "@/components/ui";
@@ -31,6 +32,7 @@ export default function HomePage() {
   return (
     <Page>
       <div className="flex flex-col gap-4 sm:gap-5">
+        <LanguageSwitch />
         <section className="stage relative overflow-hidden rounded-3xl p-6 shadow-lift sm:px-10 sm:py-7">
           <LetterField letters={language.letters} />
           <div className="relative flex items-end justify-between gap-2">

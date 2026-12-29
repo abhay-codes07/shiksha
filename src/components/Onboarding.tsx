@@ -12,7 +12,7 @@ import { Art, Button, Segments } from "./ui";
 const QUESTIONS = [
   <>Namaste! I am Mitthu.<br />What is your name?</>,
   "Which language do you speak at home?",
-  "Which language shall we learn together?",
+  "Which languages shall we learn together?",
 ];
 
 /** Three small questions: who are you, what do you speak, what will you learn. */
@@ -22,16 +22,21 @@ export function Onboarding() {
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState(AVATARS[0]);
   const [homeLanguage, setHomeLanguage] = useState<LanguageCode>("en-IN");
-  const [learnLanguage, setLearnLanguage] = useState<LanguageCode>("hi-IN");
+  const [picked, setPicked] = useState<LanguageCode[]>([]);
+  // A language picked to learn may since have become the one spoken at home.
+  const learnLanguages = picked.filter((code) => code !== homeLanguage);
 
-  const canContinue = [name.trim() !== "", true, learnLanguage !== homeLanguage][step];
+  const canContinue = [name.trim() !== "", true, learnLanguages.length > 0][step];
   // The stage takes on the letters and colour of the language being picked. Before that, one letter from each of eight scripts.
-  const language = step === 0 ? null : getLanguage(step === 1 ? homeLanguage : learnLanguage);
+  const language = step === 0 ? null : getLanguage(step === 1 ? homeLanguage : learnLanguages.at(-1) ?? homeLanguage);
 
   function next() {
     if (step < 2) setStep(step + 1);
-    else saveProfile({ name: name.trim(), avatar, homeLanguage, learnLanguage });
+    else saveProfile({ name: name.trim(), avatar, homeLanguage, learnLanguages, learnLanguage: learnLanguages[0] });
   }
+
+  const pick = (code: LanguageCode) =>
+    setPicked(learnLanguages.includes(code) ? learnLanguages.filter((other) => other !== code) : [...learnLanguages, code]);
 
   return (
     <main
@@ -91,8 +96,13 @@ export function Onboarding() {
                 </div>
               </>
             )}
-            {step === 1 && <LanguagePicker value={homeLanguage} onChange={setHomeLanguage} />}
-            {step === 2 && <LanguagePicker value={learnLanguage} onChange={setLearnLanguage} exclude={homeLanguage} />}
+            {step === 1 && <LanguagePicker chosen={[homeLanguage]} onPick={setHomeLanguage} />}
+            {step === 2 && (
+              <>
+                <p className="-mt-3 text-lg text-ink-soft">Pick one or more. You can switch any time.</p>
+                <LanguagePicker multiple chosen={learnLanguages} onPick={pick} exclude={[homeLanguage]} />
+              </>
+            )}
           </div>
 
           <div className="sticky bottom-0 mt-6 flex items-center gap-3 bg-canvas py-3">

@@ -37,9 +37,9 @@ one at home, another at school, a third in the neighbourhood. Most language apps
 English and through reading. Shiksha starts from the child's **own home language** and teaches
 through the **voice** — the way children actually pick up a language.
 
-A child picks the language they speak at home and the language they want to learn. From then on
-every word, story and conversation is in the new language, with the meaning always one glance
-away in the language they already know.
+A child picks the language they speak at home and one or more languages to learn, and switches
+between those with one tap on the home screen. From then on every word, story and conversation is
+in the new language, with the meaning always one glance away in the language they already know.
 
 ## What a child can do
 
