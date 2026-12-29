@@ -19,14 +19,20 @@ powered end to end by **[Sarvam AI](https://www.sarvam.ai)**.
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/onboarding.png" width="19%" alt="Onboarding with Mitthu the parrot" />
-  <img src="docs/screenshots/home.png" width="19%" alt="Home dashboard" />
-  <img src="docs/screenshots/word-card.png" width="19%" alt="A word card: see it, hear it, say it" />
-  <img src="docs/screenshots/quiz.png" width="19%" alt="Listening quiz" />
-  <img src="docs/screenshots/story.png" width="19%" alt="Story time" />
+  <img src="docs/screenshots/onboarding.png" width="24%" alt="Choosing one or more languages to learn" />
+  <img src="docs/screenshots/home.png" width="24%" alt="Home, with a button for each language being learnt" />
+  <img src="docs/screenshots/word-card.png" width="24%" alt="A word card for a Bengali-speaking child learning Hindi, who already knows the word" />
+  <img src="docs/screenshots/quiz.png" width="24%" alt="Listening quiz" />
 </p>
 
-<p align="center"><sub>Real screens, with lessons and a story from Sarvam.</sub></p>
+<p align="center">
+  <img src="docs/screenshots/story.png" width="24%" alt="A story read line by line, with stars for reading aloud" />
+  <img src="docs/screenshots/chat.png" width="24%" alt="Chat with Mitthu, with his reply explained in Bengali" />
+  <img src="docs/screenshots/mitthu-forgot.png" width="24%" alt="Mitthu forgot a word and asks the child to teach him" />
+  <img src="docs/screenshots/family-card.png" width="24%" alt="A picture card to send to family" />
+</p>
+
+<p align="center"><sub>Real screens for a child who speaks Bengali at home and is learning Hindi. The story and the chat reply came from Sarvam; the progress shown is sample data.</sub></p>
 
 ---
 
