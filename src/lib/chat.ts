@@ -1,8 +1,9 @@
 import type { BuddyMessage } from "../types/index.ts";
 
 /**
- * One line of a chat. `meaning` is Mitthu's reply explained in the child's home language, and `written` is the
- * reply as the model wrote it, English included. Chats saved before `written` existed do not have it.
+ * One line of a chat. `meaning` is Mitthu's reply explained in the child's home language, and `written` is what
+ * the model should see instead: its reply as it wrote it, English included, or the English of a ready-made question.
+ * Mitthu's replies in chats saved before `written` existed do not have it.
  */
 export type ChatLine = BuddyMessage & { meaning?: string; written?: string };
 
@@ -15,7 +16,7 @@ const RECENT_LINES = 8;
  */
 export function chatHistory(lines: ChatLine[]): BuddyMessage[] {
   return lines.slice(-RECENT_LINES).flatMap<BuddyMessage>(({ role, content, written }) => {
-    if (role === "user") return [{ role, content }];
+    if (role === "user") return [{ role, content: written ?? content }];
     return written ? [{ role, content: written }] : [];
   });
 }

@@ -3,6 +3,7 @@
 import { ArrowRight, Eye } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { HomeText } from "@/components/HomeText";
 import { MicButton } from "@/components/MicButton";
 import { Celebration, Confetti, Mascot } from "@/components/motion";
 import { ListenButton, SpokenText } from "@/components/Sound";
@@ -12,7 +13,6 @@ import { useSayIt } from "@/hooks/useSayIt";
 import { useSpeaker } from "@/hooks/useSpeaker";
 import { useProfile, useProgress, useSaved } from "@/hooks/useStore";
 import { findWord, knownWords, wordsForDay } from "@/lib/knownWords";
-import { getLanguage } from "@/lib/languages";
 import { teachWord } from "@/lib/lessons";
 import { dayKey } from "@/lib/streak";
 
@@ -40,7 +40,7 @@ function MitthuForgot() {
         <Mascot size={150} />
         <h1 className="text-3xl font-extrabold">Mitthu has not forgotten anything yet!</h1>
         <p className="text-lg text-ink-soft">Learn {FEWEST_WORDS} words first. Then come back and help him remember.</p>
-        <Link href="/learn" className={buttonStyles({ size: "lg" })}>Learn words <ArrowRight aria-hidden /></Link>
+        <Link href="/learn" className={buttonStyles({ size: "lg" })}><HomeText>Learn words</HomeText> <ArrowRight aria-hidden /></Link>
       </Card>
     );
   }
@@ -54,7 +54,7 @@ function MitthuForgot() {
     return (
       <Celebration title="Mitthu remembers everything!">
         <p className="text-lg text-ink-soft">You are a wonderful teacher. Come back tomorrow, he may forget again!</p>
-        <Link href="/" className={buttonStyles({ size: "lg" })}>Home <ArrowRight aria-hidden /></Link>
+        <Link href="/" className={buttonStyles({ size: "lg" })}><HomeText>Home</HomeText> <ArrowRight aria-hidden /></Link>
       </Celebration>
     );
   }
@@ -97,7 +97,7 @@ function Question({ word, others, onNext }: { word: Word; others: Word[]; onNext
       <div className="flex items-center gap-3 text-left">
         <Mascot size={120} className="h-24 w-24" mood={remembered ? "cheer" : "think"} talking={speaker.talking} />
         <h1 className="text-2xl font-extrabold sm:text-3xl">
-          {remembered ? "Yes! Now I remember. Thank you!" : `Oh no, I forgot! What is this in ${getLanguage(language).name}?`}
+          <HomeText>{remembered ? "Yes! Now I remember. Thank you!" : "Oh no, I forgot! What is this word?"}</HomeText>
         </h1>
       </div>
       <Art emoji={word.emoji} size={160} className="h-32 w-32 animate-pop" />
@@ -111,15 +111,15 @@ function Question({ word, others, onNext }: { word: Word; others: Word[]; onNext
       {!remembered && <MicButton stream={sayIt.stream} busy={sayIt.checking} onStart={record} onStop={sayIt.stop} />}
       <div className="flex flex-col items-center gap-2" aria-live="polite">
         {sayIt.said && <Stars earned={sayIt.said.stars} />}
-        {sayIt.said && !remembered && <p className="text-xl font-bold">{sayIt.said.message}</p>}
+        {sayIt.said && !remembered && <p className="text-xl font-bold"><HomeText>{sayIt.said.message}</HomeText></p>}
         {problem && <p className="font-semibold text-rose">{problem}</p>}
       </div>
 
       <div className="flex flex-wrap justify-center gap-3">
         {open
           ? <ListenButton speaker={speaker} text={answer.native} language={language} />
-          : <Button variant="outline" size="lg" onClick={() => setShown(true)}><Eye aria-hidden /> I forgot too</Button>}
-        {open && <Button size="lg" onClick={onNext} disabled={sayIt.stream !== null || sayIt.checking}>Next <ArrowRight aria-hidden /></Button>}
+          : <Button variant="outline" size="lg" onClick={() => setShown(true)}><Eye aria-hidden /> <HomeText>I forgot too</HomeText></Button>}
+        {open && <Button size="lg" onClick={onNext} disabled={sayIt.stream !== null || sayIt.checking}><HomeText>Next</HomeText> <ArrowRight aria-hidden /></Button>}
       </div>
     </Card>
   );

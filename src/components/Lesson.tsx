@@ -10,6 +10,7 @@ import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { teachWord } from "@/lib/lessons";
 import { buildQuizRounds, type QuizRound } from "@/lib/quiz";
 import type { TranslatedWord } from "@/types";
+import { HomeText } from "./HomeText";
 import { Celebration } from "./motion";
 import { ListenButton } from "./Sound";
 import { Art, Button, buttonStyles, Card, Stars } from "./ui";
@@ -44,7 +45,7 @@ export function Lesson({ topic }: { topic: Topic }) {
         <ViewTransition name={`topic-${topic.id}`} share="picture" default="none">
           <span><Art emoji={topic.emoji} size={48} /></span>
         </ViewTransition>
-        <h1 className="text-2xl font-extrabold sm:text-3xl">{topic.title}</h1>
+        <h1 className="text-2xl font-extrabold sm:text-3xl"><HomeText>{topic.title}</HomeText></h1>
       </div>
       {score !== null ? (
         <Celebration title="Lesson complete!">
@@ -117,8 +118,8 @@ function LessonQuiz({ topic, translated, language, quiz, onQuiz, onFinish }: Les
   return (
     <Card className="mx-auto flex w-full max-w-4xl flex-col items-center gap-5 text-center">
       <p className="font-semibold text-ink-soft">Question {round + 1} of {rounds.length}</p>
-      <h2 className="text-3xl font-extrabold">Listen! Which one is it?</h2>
-      <ListenButton speaker={speaker} text={native} language={language} label="Play the word" />
+      <h2 className="text-3xl font-extrabold"><HomeText>Listen! Which one is it?</HomeText></h2>
+      <ListenButton speaker={speaker} text={native} language={language} />
       {speaker.error && <p className="font-semibold text-rose">{speaker.error}</p>}
 
       <div key={round} className="grid w-full grid-cols-2 gap-3 animate-next sm:gap-4 md:grid-cols-4">
@@ -145,10 +146,10 @@ function LessonQuiz({ topic, translated, language, quiz, onQuiz, onFinish }: Les
         {answered && (
           <div className="flex flex-col items-center gap-3 animate-rise">
             <p className="text-xl font-bold">
-              {picked === answer ? "Yes!" : "Not quite."} <span lang={htmlLang(language)}>{native}</span> = {meaning}
+              <HomeText>{picked === answer ? "Yes!" : "Not quite."}</HomeText> <span lang={htmlLang(language)}>{native}</span> = {meaning}
             </p>
             <Button variant="ink" onClick={next}>
-              Next <ArrowRight size={20} aria-hidden />
+              <HomeText>Next</HomeText> <ArrowRight size={20} aria-hidden />
             </Button>
           </div>
         )}

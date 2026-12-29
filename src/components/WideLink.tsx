@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { HomeText } from "./HomeText";
 import { Art, tint } from "./ui";
 
 type WideLinkProps = { href: string; emoji: string; title: string; note: string; color: string; delay?: number };
@@ -18,8 +19,8 @@ export function WideLink({ href, emoji, title, note, color, delay = 0 }: WideLin
         className="h-20 w-20 transition-transform duration-500 ease-spring group-hover:scale-115 group-hover:-rotate-6"
       />
       <span className="flex-1">
-        <span className="block text-xl leading-tight font-extrabold sm:text-2xl" style={{ color }}>{title}</span>
-        <span className="mt-1 block leading-snug text-ink-soft">{note}</span>
+        <span className="block text-xl leading-tight font-extrabold sm:text-2xl" style={{ color }}><HomeText>{title}</HomeText></span>
+        <span className="mt-1 block leading-snug text-ink-soft"><HomeText>{note}</HomeText></span>
       </span>
       <ArrowRight className="shrink-0 text-ink-soft" aria-hidden />
     </Link>

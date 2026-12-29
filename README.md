@@ -46,6 +46,7 @@ away in the language they already know.
 | | Activity | What happens | Sarvam product |
 |---|---|---|---|
 | 🔤 | **Learn words** | 66 everyday words in 8 topics. See the picture, hear the word, say it back. | Bulbul · Saaras |
+| 🏠 | **Mitthu speaks your home language** | The main buttons, titles, praise and chat starters are in the language spoken at home, in 10 Indian languages or English. | — |
 | ✍️ | **Read it in your own script** | How to say each word, in the letters the child reads at home: कुत्ता is குத்தா for a Tamil child. | — |
 | 🔗 | **"You already know this!"** | A new word that sounds like the child's own, such as হাতি and हाथी, says so. Worked out by rule from the sounds, with no AI. | — |
 | 🎤 | **Speak up** | Pick easy (words), medium (phrases) or hard (sentences), say it aloud and earn up to three stars for how close you were. Then hear yourself and Mitthu one after the other. | Saaras |
@@ -201,6 +202,7 @@ src/
   translators' answers and corrected by hand. Translated back into English, 634 of 640 match; the
   other six were checked by hand. No native speaker has reviewed the list yet.
   The medium and hard speaking phrases, in `content/speakingLevels.ts`, have had neither check.
+  The words on the screen, in `content/uiText.ts`, were only translated back by Mayura and compared.
 - **Two models must agree.** For stories, chats and book pages, one Sarvam model says what a line
   means and another translates it separately. `lib/checks.ts`, plain rules with no AI, compares the
   two and also checks the script, length, repetition and unsuitable words. A story or chat line that

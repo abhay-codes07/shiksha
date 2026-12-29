@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { ViewTransition } from "react";
+import { HomeText } from "@/components/HomeText";
 import { DoneBadge, Page, tile, TilePicture, TileTitle } from "@/components/ui";
 import { TOPICS } from "@/content/topics";
 import { useProgress } from "@/hooks/useStore";
@@ -13,7 +14,7 @@ export default function LearnPage() {
   return (
     <Page>
       <div className="flex flex-col gap-5">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">Pick a topic</h1>
+        <h1 className="text-3xl font-extrabold sm:text-4xl"><HomeText>Pick a topic</HomeText></h1>
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {TOPICS.map(({ id, title, emoji, color, words }, index) => {
             const learned = words.filter((word) => isLearned(word.id)).length;

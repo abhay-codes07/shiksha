@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BookLink } from "@/components/BookLink";
+import { HomeText } from "@/components/HomeText";
 import { LoadingMascot } from "@/components/motion";
 import { NOT_STARTED, ReadAlong, type Reading } from "@/components/ReadAlong";
 import { DoneBadge, ErrorNote, Page, tile, TilePicture, TileTitle } from "@/components/ui";
@@ -38,7 +39,7 @@ function StoryTime() {
   if (!open || !theme) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="text-3xl font-extrabold sm:text-4xl">What story shall we read?</h1>
+        <h1 className="text-3xl font-extrabold sm:text-4xl"><HomeText>What story shall we read?</HomeText></h1>
         <BookLink />
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {STORY_THEMES.map((theme, index) => (

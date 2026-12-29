@@ -10,6 +10,7 @@ import { soundsAlike } from "@/lib/cognates";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { splitWords } from "@/lib/readAlong";
 import type { TranslatedWord } from "@/types";
+import { HomeText } from "./HomeText";
 import { MicButton } from "./MicButton";
 import { Confetti } from "./motion";
 import { Reading } from "./Reading";
@@ -58,10 +59,10 @@ export function WordDeck({ words, translated, language, accent, index: place, on
       </div>
 
       <div className="flex justify-between gap-3">
-        <Button variant="outline" onClick={() => turn(-1)} disabled={index === 0}><ArrowLeft size={20} aria-hidden /> Back</Button>
+        <Button variant="outline" onClick={() => turn(-1)} disabled={index === 0}><ArrowLeft size={20} aria-hidden /> <HomeText>Back</HomeText></Button>
         {index === words.length - 1
-          ? <Button onClick={onFinish}>{finishLabel} <ArrowRight size={20} aria-hidden /></Button>
-          : <Button variant="ink" onClick={() => turn(1)}>Next <ArrowRight size={20} aria-hidden /></Button>}
+          ? <Button onClick={onFinish}><HomeText>{finishLabel}</HomeText> <ArrowRight size={20} aria-hidden /></Button>
+          : <Button variant="ink" onClick={() => turn(1)}><HomeText>Next</HomeText> <ArrowRight size={20} aria-hidden /></Button>}
       </div>
     </div>
   );
@@ -116,7 +117,7 @@ function PracticeCard({ wordKey, emoji, word, language, accent, others }: Practi
             <p className="mt-1 text-2xl font-bold">{word.meaning}</p>
             {soundsAlike(word.native, word.meaning) && (
               <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 font-bold text-leaf animate-pop">
-                <Link2 size={20} className="shrink-0" aria-hidden /> You already know this word!
+                <Link2 size={20} className="shrink-0" aria-hidden /> <HomeText>You already know this word!</HomeText>
               </p>
             )}
           </div>
@@ -132,9 +133,9 @@ function PracticeCard({ wordKey, emoji, word, language, accent, others }: Practi
             {result && (
               <div className="flex flex-col items-center gap-1">
                 <Stars earned={result.stars} />
-                <p className="text-xl font-bold">{result.message}</p>
+                <p className="text-xl font-bold"><HomeText>{result.message}</HomeText></p>
                 <Button variant="outline" className="mt-1" onClick={() => speaker.speak(word.native, language, result.clip)} aria-pressed={speaker.playingChild}>
-                  <Repeat2 size={20} aria-hidden /> {speaker.playingChild ? "This is you…" : "Hear you, then Mitthu"}
+                  <Repeat2 size={20} aria-hidden /> <HomeText>{speaker.playingChild ? "This is you…" : "Hear you, then Mitthu"}</HomeText>
                 </Button>
                 {result.heard && <p className="text-ink-soft">I heard: <span lang={htmlLang(language)}>{result.heard}</span></p>}
               </div>

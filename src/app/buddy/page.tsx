@@ -2,6 +2,7 @@
 
 import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { HomeText, useHomeText } from "@/components/HomeText";
 import { MicButton } from "@/components/MicButton";
 import { LetterField, Mascot } from "@/components/motion";
 import { SoundIcon, SpokenText, TypingDots } from "@/components/Sound";
@@ -24,6 +25,7 @@ const STARTERS = ["Hello Mitthu!", "Tell me a joke", "What is your favourite fru
 export default function BuddyPage() {
   const { learnLanguage, homeLanguage } = useProfile().profile;
   const { addStars } = useProgress();
+  const homeText = useHomeText();
   const recorder = useRecorder();
   const speaker = useSpeaker();
   const [lines, setLines] = useSaved(`chat.${learnLanguage}.${homeLanguage}`, NO_LINES);
@@ -49,8 +51,9 @@ export default function BuddyPage() {
     }
   }
 
-  function send(content: string, stars: number) {
-    const history: ChatLine[] = [...lines, { role: "user" as const, content }].slice(-MAX_SAVED_LINES);
+  /** `written` is what the model gets if not the words on screen: it answers a ready-made question best in English. */
+  function send(content: string, stars: number, written?: string) {
+    const history: ChatLine[] = [...lines, { role: "user" as const, content, written }].slice(-MAX_SAVED_LINES);
     setLines(history);
     return answer(history, stars);
   }
@@ -92,7 +95,7 @@ export default function BuddyPage() {
           <LetterField letters={language.letters} />
           <Mascot size={170} className="relative -mb-3 h-28 w-28 sm:h-42 sm:w-42" mood={thinking ? "think" : "happy"} talking={speaker.talking} />
           <div className="relative self-center pb-5">
-            <h1 className="text-2xl font-extrabold sm:text-4xl">Chat with Mitthu</h1>
+            <h1 className="text-2xl font-extrabold sm:text-4xl"><HomeText>Chat with Mitthu</HomeText></h1>
             <p className="mt-1 leading-snug text-white/85 sm:text-lg">Mitthu talks in {language.name}. Speak in any way you can.</p>
           </div>
         </section>
@@ -104,22 +107,22 @@ export default function BuddyPage() {
                 <button
                   key={starter}
                   type="button"
-                  onClick={() => whileThinking(() => send(starter, 1))}
+                  onClick={() => whileThinking(() => send(homeText(starter), 1, starter))}
                   disabled={thinking}
                   style={{ animationDelay: `${index * 60}ms` }}
                   className="min-h-12 rounded-full bg-white px-5 font-semibold ring-1 ring-line transition duration-200 animate-rise hover:ring-ink-soft active:scale-95 disabled:opacity-40"
                 >
-                  {starter}
+                  <HomeText>{starter}</HomeText>
                 </button>
               ))}
             </div>
           )}
           {lines.map((line, index) => <ChatBubble key={index} line={line} language={learnLanguage} speaker={speaker} />)}
           {lines.length > 0 && !thinking && !recorder.stream && (
-            <Button variant="outline" className="self-center" onClick={startAgain}><RotateCcw size={20} aria-hidden /> New chat</Button>
+            <Button variant="outline" className="self-center" onClick={startAgain}><RotateCcw size={20} aria-hidden /> <HomeText>New chat</HomeText></Button>
           )}
           {lines.at(-1)?.role === "user" && !thinking && !recorder.stream && (
-            <Button className="self-center" onClick={() => whileThinking(() => answer(lines, praise ? 2 : 1))}>Ask Mitthu again</Button>
+            <Button className="self-center" onClick={() => whileThinking(() => answer(lines, praise ? 2 : 1))}><HomeText>Ask Mitthu again</HomeText></Button>
           )}
           {praise && !thinking && (
             <p className="flex items-center gap-2 self-end font-bold text-leaf animate-pop">
@@ -159,7 +162,7 @@ function ChatBubble({ line, language, speaker }: { line: ChatLine; language: Lan
         onClick={() => speaker.speak(line.content, language)}
         className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-teal/10 px-4 font-bold text-teal transition duration-200 hover:bg-teal/20 active:scale-95"
       >
-        <SoundIcon word={word} size={20} /> Hear again
+        <SoundIcon word={word} size={20} /> <HomeText>Hear again</HomeText>
       </button>
     </div>
   );

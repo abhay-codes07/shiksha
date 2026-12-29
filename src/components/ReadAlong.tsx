@@ -7,6 +7,7 @@ import { useSpeaker } from "@/hooks/useSpeaker";
 import { useProgress } from "@/hooks/useStore";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import type { TranslatedWord } from "@/types";
+import { HomeText } from "./HomeText";
 import { Confetti } from "./motion";
 import { Reading as HowToSay } from "./Reading";
 import { SoundIcon, SpokenText } from "./Sound";
@@ -89,7 +90,7 @@ export function ReadAlong({
         </p>
         <Button variant="outline" className="ml-auto" onClick={() => setShowMeaning(!showMeaning)} aria-pressed={showMeaning}>
           {showMeaning ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
-          {showMeaning ? "Hide meaning" : "Show meaning"}
+          <HomeText>{showMeaning ? "Hide meaning" : "Show meaning"}</HomeText>
         </Button>
       </div>
 
@@ -143,15 +144,15 @@ export function ReadAlong({
         {finished ? (
           <>
             <Stars earned={3} />
-            <p className="text-2xl font-extrabold">{finishedTitle}</p>
-            <Button onClick={onNext}>{nextLabel} <ArrowRight size={20} aria-hidden /></Button>
+            <p className="text-2xl font-extrabold"><HomeText>{finishedTitle}</HomeText></p>
+            <Button onClick={onNext}><HomeText>{nextLabel}</HomeText> <ArrowRight size={20} aria-hidden /></Button>
           </>
         ) : (
           <>
             <p className="text-lg font-semibold">
               {heardAll ? "You listened to every line!" : `Lines heard: ${heard.length} of ${lines.length}`}
             </p>
-            <Button onClick={finish} disabled={!heardAll}>{finishLabel}</Button>
+            <Button onClick={finish} disabled={!heardAll}><HomeText>{finishLabel}</HomeText></Button>
           </>
         )}
       </Card>
@@ -180,10 +181,10 @@ function ReadAloud({ sayIt, lineKey, best, onStart }: ReadAloudProps) {
         {checking ? <LoaderCircle size={20} className="animate-spin" aria-hidden />
           : recording ? <Square size={18} className="fill-current" aria-hidden />
           : <Mic size={20} aria-hidden />}
-        {checking ? "Listening to you…" : recording ? "Tap when done" : "Read it aloud"}
+        <HomeText>{checking ? "Listening to you…" : recording ? "Tap when done" : "Read it aloud"}</HomeText>
       </button>
       {stars !== undefined && !recording && !checking && <Stars earned={stars} size={28} />}
-      {mine && sayIt.said && <p className="basis-full font-semibold">{sayIt.said.message}</p>}
+      {mine && sayIt.said && <p className="basis-full font-semibold"><HomeText>{sayIt.said.message}</HomeText></p>}
       {mine && sayIt.error && <p className="basis-full font-semibold text-rose">{sayIt.error}</p>}
     </div>
   );

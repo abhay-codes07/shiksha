@@ -3,6 +3,7 @@
 import { ArrowRight, Download, Send } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { HomeText, useHomeText } from "@/components/HomeText";
 import { Mascot } from "@/components/motion";
 import { Art, Button, buttonStyles, Card, Page } from "@/components/ui";
 import type { Word } from "@/content/topics";
@@ -68,12 +69,13 @@ function FamilyCards() {
 
 function CardPreview({ word }: { word: Word }) {
   const { name, learnLanguage, homeLanguage } = useProfile().profile;
+  const homeText = useHomeText();
   const [picture, setPicture] = useState<Picture | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const language = getLanguage(learnLanguage);
   const { native, roman, meaning } = teachWord(word.text, learnLanguage, homeLanguage);
   const reading = inHomeScript(native, learnLanguage, homeLanguage) || roman;
-  const caption = `${name} can say this in ${language.name}!`;
+  const caption = `${name}: “${homeText("I know this word!")}”`;
 
   // Drawn before the button is tapped, because phones only open the share sheet straight after a tap.
   useEffect(() => {
@@ -112,10 +114,10 @@ function CardPreview({ word }: { word: Word }) {
         : <div className="skeleton aspect-4/5 w-full max-w-80 rounded-2xl" />}
       {problem && <p className="font-semibold text-rose" role="alert">{problem}</p>}
       <div className="flex flex-wrap justify-center gap-3">
-        {canShare && <Button size="lg" onClick={send}><Send aria-hidden /> Send</Button>}
+        {canShare && <Button size="lg" onClick={send}><Send aria-hidden /> <HomeText>Send</HomeText></Button>}
         {picture && (
           <a href={picture.address} download="shiksha.png" className={buttonStyles({ variant: canShare ? "outline" : "primary", size: "lg" })}>
-            <Download aria-hidden /> Save
+            <Download aria-hidden /> <HomeText>Save</HomeText>
           </a>
         )}
       </div>

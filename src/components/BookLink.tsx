@@ -9,7 +9,7 @@ export function BookLink({ delay }: { delay?: number }) {
       href="/book"
       emoji="📷"
       title="Snap your textbook"
-      note="Add photos of your pages and Mitthu reads them with you"
+      note="Mitthu reads your pages with you"
       color={BOOK_COLOR}
       delay={delay}
     />

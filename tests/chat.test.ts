@@ -16,6 +16,12 @@ test("Mitthu's replies go back to the model with their English", () => {
   ]);
 });
 
+test("a ready-made question shown in the home language goes to the model in English", () => {
+  assert.deepEqual(chatHistory([{ role: "user", content: "எனக்கு ஒரு நகைச்சுவை சொல்", written: "Tell me a joke" }]), [
+    { role: "user", content: "Tell me a joke" },
+  ]);
+});
+
 test("replies saved without their English are left out, and only recent lines are sent", () => {
   assert.deepEqual(chatHistory([{ role: "assistant", content: "तुम कैसे हो?" }, { role: "user", content: "अच्छा" }]), [
     { role: "user", content: "अच्छा" },

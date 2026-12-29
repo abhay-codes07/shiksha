@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { HomeText } from "./HomeText";
 import { Card } from "./ui";
 
 /** A number that rolls to its new value, so earning stars is something you can see happen. */
@@ -170,7 +171,7 @@ export function Celebration({ title, children }: { title: string; children: Reac
     <Card centered className="max-w-2xl gap-4 py-10!">
       <Confetti />
       <Mascot mood="cheer" size={170} />
-      <h1 className="text-4xl font-extrabold">{title}</h1>
+      <h1 className="text-4xl font-extrabold"><HomeText>{title}</HomeText></h1>
       {children}
     </Card>
   );

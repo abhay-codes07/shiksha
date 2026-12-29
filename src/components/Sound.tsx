@@ -4,6 +4,7 @@ import { LoaderCircle, Volume2 } from "lucide-react";
 import type { Speaker } from "@/hooks/useSpeaker";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { splitWords } from "@/lib/readAlong";
+import { HomeText } from "./HomeText";
 import { Button } from "./ui";
 
 /** `word` in this file is the word being said now: -1 while the sound loads, null when not playing. */
@@ -50,7 +51,7 @@ export function ListenButton({ speaker, text, language, label = "Listen" }: List
   const word = speaker.wordIn(text);
   return (
     <Button variant="teal" size="lg" onClick={() => speaker.speak(text, language)} aria-pressed={word !== null}>
-      <SoundIcon word={word} /> {label}
+      <SoundIcon word={word} /> <HomeText>{label}</HomeText>
     </Button>
   );
 }

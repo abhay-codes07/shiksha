@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Flame, Languages } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BookLink } from "@/components/BookLink";
+import { HomeText } from "@/components/HomeText";
 import { WideLink } from "@/components/WideLink";
 import { CountUp, LetterField, Mascot } from "@/components/motion";
 import { Art, buttonStyles, Page, tint } from "@/components/ui";
@@ -39,7 +40,7 @@ export default function HomePage() {
               <h1 className="mt-2 text-2xl font-bold sm:text-3xl">Hi {profile.name}</h1>
               <p className="mt-1 text-lg text-white/85">Ready to learn {language.name} today?</p>
               <Link href={`/learn/${nextTopic.id}`} className={`mt-5 ${buttonStyles({ size: "lg" })}`}>
-                {started ? "Keep learning" : "Start learning"} <ArrowRight aria-hidden />
+                <HomeText>{started ? "Keep learning" : "Start learning"}</HomeText> <ArrowRight aria-hidden />
               </Link>
             </div>
             <Mascot size={220} className="-ml-8 -mr-4 h-32 w-32 self-center sm:mr-6 sm:h-52 sm:w-52" />
@@ -67,13 +68,13 @@ export default function HomePage() {
                 size={104}
                 className="h-20 w-20 self-end transition-transform duration-500 ease-spring group-hover:scale-115 group-hover:-rotate-6 sm:h-26 sm:w-26"
               />
-              <span className="mt-4 text-xl leading-tight font-extrabold sm:text-2xl" style={{ color }}>{title}</span>
-              <span className="mt-1 leading-snug text-ink-soft">{note}</span>
+              <span className="mt-4 text-xl leading-tight font-extrabold sm:text-2xl" style={{ color }}><HomeText>{title}</HomeText></span>
+              <span className="mt-1 leading-snug text-ink-soft"><HomeText>{note}</HomeText></span>
             </Link>
           ))}
         </div>
 
-        <WideLink href="/remember" emoji="🙈" title="Mitthu forgot!" note="Teach him five words you know, once a day" color="#8B2FC9" delay={280} />
+        <WideLink href="/remember" emoji="🙈" title="Mitthu forgot!" note="Teach him five words you know" color="#8B2FC9" delay={280} />
         <BookLink delay={340} />
         <WideLink href="/family" emoji="❤️" title="Send to family" note="Make a card with a word you can say" color="#C7295F" delay={400} />
       </div>
@@ -86,7 +87,7 @@ function Stat({ label, icon, value, children }: { label: string; icon: ReactNode
     <div className="flex flex-col items-center gap-0.5 px-2 text-center">
       <dt className="order-2 flex items-center gap-1.5 text-sm font-medium text-ink-soft sm:text-base">
         <span className="hidden text-accent sm:inline">{icon}</span>
-        {label}
+        <HomeText>{label}</HomeText>
       </dt>
       <dd className="text-3xl font-extrabold"><CountUp value={value} />{children}</dd>
     </div>

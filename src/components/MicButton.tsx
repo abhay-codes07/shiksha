@@ -1,7 +1,8 @@
 "use client";
 
 import { LoaderCircle, Mic, Square } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
+import { HomeText } from "./HomeText";
 
 const SIZE = 160;
 const BARS = 56;
@@ -73,6 +74,7 @@ type MicButtonProps = {
 
 /** Tap once to start talking, tap again to finish. */
 export function MicButton({ stream, busy, busyLabel = "Listening to you…", onStart, onStop }: MicButtonProps) {
+  const labelId = useId();
   const label = busy ? busyLabel : stream ? "Tap when done" : "Tap and speak";
   return (
     <div className="flex flex-col items-center gap-6">
@@ -83,7 +85,7 @@ export function MicButton({ stream, busy, busyLabel = "Listening to you…", onS
           type="button"
           onClick={stream ? onStop : onStart}
           disabled={busy}
-          aria-label={label}
+          aria-labelledby={labelId}
           className={`relative flex h-24 w-24 items-center justify-center rounded-full text-white shadow-lift transition duration-300 ease-spring hover:scale-105 active:scale-90 disabled:scale-90 disabled:opacity-70 ${
             stream ? "bg-rose" : "bg-grape"
           }`}
@@ -93,7 +95,7 @@ export function MicButton({ stream, busy, busyLabel = "Listening to you…", onS
             : <Mic size={42} aria-hidden />}
         </button>
       </div>
-      <span className="relative font-semibold text-ink-soft">{label}</span>
+      <span id={labelId} className="relative max-w-36 text-center font-semibold text-ink-soft"><HomeText>{label}</HomeText></span>
     </div>
   );
 }
