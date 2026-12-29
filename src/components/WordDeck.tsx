@@ -14,6 +14,7 @@ import { scoreSpeech } from "@/lib/scoring";
 import type { TranslatedWord } from "@/types";
 import { MicButton } from "./MicButton";
 import { Confetti } from "./motion";
+import { Reading } from "./Reading";
 import { ListenButton, SpokenText } from "./Sound";
 import { Art, Button, Card, Segments, Stars, tint } from "./ui";
 
@@ -132,7 +133,7 @@ function PracticeCard({ wordKey, emoji, word, language, accent, others }: Practi
             >
               <SpokenText text={word.native} language={language} word={speaker.wordIn(word.native)} />
             </p>
-            <p className="mt-1 text-xl font-medium text-ink-soft">{word.roman}</p>
+            <p className="mt-1 text-xl font-medium text-ink-soft"><Reading word={word} language={language} /></p>
             <p className="mt-1 text-2xl font-bold">{word.meaning}</p>
             {soundsAlike(word.native, word.meaning) && (
               <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 font-bold text-leaf animate-pop">

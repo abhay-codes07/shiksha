@@ -8,11 +8,12 @@ import { digitToLatin } from "./numbers.ts";
 import { toDevanagari, VOWEL_SIGNS } from "./sounds.ts";
 
 /** One written letter: a consonant with its vowel, or a vowel standing alone (no consonant). */
-type Letter = { consonant: string; vowel: string; nasal: string; breath: boolean };
+export type Letter = { consonant: string; vowel: string; nasal: string; breath: boolean };
 
 /** Vowels: the unwritten "a"; none, marked in the writing (्); and written but not said ("कमल" is "kamal"). */
-const INHERENT = "अ", SILENT = "्", DROPPED = "";
-const NUKTA = "़", VISARGA = "ः", CHANDRABINDU = "ँ";
+export const INHERENT = "अ", SILENT = "्", DROPPED = "";
+export const NUKTA = "़";
+const VISARGA = "ः", CHANDRABINDU = "ँ";
 /** Where Punjabi's doubling mark lands. */
 const ADDAK = "ॱ";
 
@@ -85,6 +86,8 @@ const BARE_LETTERS: Record<string, string> = {
 };
 const CHILLUS: Record<string, string> = { ണ: "ൺ", ന: "ൻ", ര: "ർ", ല: "ൽ", ള: "ൾ", ക: "ൿ" };
 
+export const INDIC_WORD = /[\u0900-\u0963\u0970-\u0d65\u0d70-\u0d7f\u200b-\u200d]+/gu;
+
 /** How to read `text`, in Latin letters. Text that is already in Latin letters has no reading. */
 export function romanize(text: string, language: LanguageCode): string {
   const style = STYLES[language];
@@ -93,21 +96,30 @@ export function romanize(text: string, language: LanguageCode): string {
     .normalize("NFC")
     .replace(/\p{Nd}/gu, digitToLatin)
     .replace(/\s*[।॥]/g, ".")
-    .replace(/[\u0900-\u0963\u0970-\u0d65\u0d70-\u0d7f\u200b-\u200d]+/gu, (word) => readWord(word, language, style))
+    .replace(INDIC_WORD, (word) => readWord(word, language, style))
     .trim();
 }
 
-function readWord(written: string, language: LanguageCode, style: Style): string {
-  const word = written
-    // Older typing makes a chillu from a plain letter, "്" and an invisible joiner.
-    .replace(/([ണനരലളക])്\u200d/gu, (_, letter: string) => CHILLUS[letter])
-    .replace(/[\u200b-\u200d]/g, "");
-  const exception = EXCEPTIONS[language]?.[word];
-  if (exception) return exception;
+/** A word without invisible characters. */
+const plainWord = (written: string) => written
+  // Older typing makes a chillu from a plain letter, "്" and an invisible joiner.
+  .replace(/([ണനരലളക])്\u200d/gu, (_, letter: string) => CHILLUS[letter])
+  .replace(/[\u200b-\u200d]/g, "");
 
+/** The letters of one word, on the shared Devanagari layout, with the vowels that are not said marked as dropped. */
+export function saidLetters(written: string, language: LanguageCode): Letter[] {
+  const word = plainWord(written);
   const letters = toLetters(word);
   const saysAll = language === "bn-IN" && (BENGALI_OPEN_WORDS.has(word) || word.endsWith("ছিল"));
-  if (style.dropsVowels && !saysAll) dropUnsaidVowels(letters, language);
+  if (STYLES[language]?.dropsVowels && !saysAll) dropUnsaidVowels(letters, language);
+  return letters;
+}
+
+function readWord(written: string, language: LanguageCode, style: Style): string {
+  const exception = EXCEPTIONS[language]?.[plainWord(written)];
+  if (exception) return exception;
+
+  const letters = saidLetters(written, language);
   return letters
     .map((_, index) => spellConsonant(letters, index, language, style) + spellVowel(letters, index, language, style))
     .join("");
@@ -208,12 +220,12 @@ function spellConsonant(letters: Letter[], index: number, language: LanguageCode
 }
 
 /** Tamil writes one letter for hard and soft sounds: [first in the word, soft, after a nasal, hard]. */
-const TAMIL_SOUNDS: Record<string, [string, string, string, string]> = {
+export const TAMIL_SOUNDS: Record<string, [string, string, string, string]> = {
   क: ["k", "g", "g", "k"], च: ["s", "s", "j", "ch"], ट: ["t", "d", "d", "t"], त: ["th", "dh", "dh", "th"], प: ["p", "b", "b", "p"],
 };
 
 /** Sounds that Tamil and Malayalam write in their own way. Null means the usual rules apply. */
-function spellSouthern({ consonant, vowel }: Letter, index: number, isTamil: boolean, joinedTo?: string, joinedFrom?: string) {
+export function spellSouthern({ consonant, vowel }: Letter, index: number, isTamil: boolean, joinedTo?: string, joinedFrom?: string) {
   // The hard "r": "காற்று" → "kaatru", "മാറ്റം" → "maattam", "மூன்று" → "moondru", "എന്റെ" → "ente".
   if (consonant === "ऱ") {
     if (joinedTo === "ऱ") return "t";

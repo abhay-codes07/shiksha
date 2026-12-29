@@ -7,6 +7,7 @@ import { useProgress } from "@/hooks/useStore";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import type { TranslatedWord } from "@/types";
 import { Confetti } from "./motion";
+import { Reading as HowToSay } from "./Reading";
 import { SoundIcon, SpokenText } from "./Sound";
 import { Art, Button, Card, Stars, tint } from "./ui";
 
@@ -100,7 +101,7 @@ export function ReadAlong({
                   <span className="block text-2xl leading-snug font-bold sm:text-[1.7rem]">
                     <SpokenText text={line.native} language={language} word={word} />
                   </span>
-                  <span className="mt-1 block text-ink-soft">{line.roman}</span>
+                  <span className="mt-1 block text-ink-soft"><HowToSay word={line} language={language} /></span>
                   {showMeaning && (
                     <span className={`mt-1 block animate-rise ${line.meaning ? "text-lg font-medium" : "text-ink-soft italic"}`}>
                       {line.meaning || "Mitthu is not sure what this one means. Ask a grown-up!"}

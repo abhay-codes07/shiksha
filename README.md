@@ -46,6 +46,7 @@ away in the language they already know.
 | | Activity | What happens | Sarvam product |
 |---|---|---|---|
 | 🔤 | **Learn words** | 66 everyday words in 8 topics. See the picture, hear the word, say it back. | Bulbul · Saaras |
+| ✍️ | **Read it in your own script** | How to say each word, in the letters the child reads at home: कुत्ता is குத்தா for a Tamil child. | — |
 | 🔗 | **"You already know this!"** | A new word that sounds like the child's own, such as হাতি and हाथी, says so. Worked out by rule from the sounds, with no AI. | — |
 | 🎤 | **Speak up** | Pick easy (words), medium (phrases) or hard (sentences), say it aloud and earn up to three stars for how close you were. | Saaras |
 | 🎯 | **Listening quiz** | Hear a word and tap the right picture. | Bulbul |
@@ -183,6 +184,7 @@ src/
 │   ├── checks.ts             Is this AI-written line right?
 │   ├── scoring.ts            Pronunciation score, with sounds.ts and numbers.ts
 │   ├── romanize.ts           Latin-letter readings
+│   ├── homeScript.ts         How a word sounds, in the home language's letters
 │   ├── cognates.ts           Does a new word sound like the child's own word for it?
 │   └── languages · lessons · quiz · readAlong · streak · text · shrinkPhoto · bookPages · localStore
 ├── content/                  The curriculum as plain data: topics, speaking levels, their translations, story themes
@@ -204,6 +206,9 @@ src/
   means. It cannot catch a mistake that both models make.
 - **Readings by rule.** `lib/romanize.ts` spells out what is written, so a reading can never turn
   into something else, as the transliteration API's sometimes did.
+- **Your own letters first.** Where the two scripts differ, `lib/homeScript.ts` writes the reading in the home
+  script by rule. Scripts lack some of each other's sounds (Tamil writes "k" and "g" alike), so it is a guide to
+  the sound, not a correct spelling. English homes, and Hindi with Marathi, see Latin letters.
 - **One Sarvam boundary.** Everything under `lib/sarvam` is marked `server-only`, so the API
   key cannot be bundled into browser code by mistake. Model names live in one constant.
 - **Pay for a word once.** `/api/speak` is a cacheable `GET`, so a CDN serves the same audio to
