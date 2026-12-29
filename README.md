@@ -48,7 +48,7 @@ away in the language they already know.
 | 🔤 | **Learn words** | 66 everyday words in 8 topics. See the picture, hear the word, say it back. | Bulbul · Saaras |
 | ✍️ | **Read it in your own script** | How to say each word, in the letters the child reads at home: कुत्ता is குத்தா for a Tamil child. | — |
 | 🔗 | **"You already know this!"** | A new word that sounds like the child's own, such as হাতি and हाथी, says so. Worked out by rule from the sounds, with no AI. | — |
-| 🎤 | **Speak up** | Pick easy (words), medium (phrases) or hard (sentences), say it aloud and earn up to three stars for how close you were. | Saaras |
+| 🎤 | **Speak up** | Pick easy (words), medium (phrases) or hard (sentences), say it aloud and earn up to three stars for how close you were. Then hear yourself and Mitthu one after the other. | Saaras |
 | 🎯 | **Listening quiz** | Hear a word and tap the right picture. | Bulbul |
 | 📖 | **Story time** | A brand-new short story every time, read aloud with each word lit up as it is spoken. Then the child reads each line aloud for stars. | Sarvam-105B · Mayura · Bulbul · Saaras |
 | 📷 | **Snap your textbook** | Photograph up to five school book pages, put them in order, read along with each, then practise their words. Also on the story screen. | Sarvam Vision · Sarvam-105B · Mayura · Bulbul · Saaras |

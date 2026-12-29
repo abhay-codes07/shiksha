@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Link2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Link2, Repeat2 } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import type { Word } from "@/content/topics";
 import { useSayIt } from "@/hooks/useSayIt";
@@ -133,6 +133,9 @@ function PracticeCard({ wordKey, emoji, word, language, accent, others }: Practi
               <div className="flex flex-col items-center gap-1">
                 <Stars earned={result.stars} />
                 <p className="text-xl font-bold">{result.message}</p>
+                <Button variant="outline" className="mt-1" onClick={() => speaker.speak(word.native, language, result.clip)} aria-pressed={speaker.playingChild}>
+                  <Repeat2 size={20} aria-hidden /> {speaker.playingChild ? "This is you…" : "Hear you, then Mitthu"}
+                </Button>
                 {result.heard && <p className="text-ink-soft">I heard: <span lang={htmlLang(language)}>{result.heard}</span></p>}
               </div>
             )}
