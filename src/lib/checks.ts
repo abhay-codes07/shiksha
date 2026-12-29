@@ -73,7 +73,7 @@ const SAME_WORDS = `
   write wrote written; buy bought; grow grew grown; hear heard; lose lost; wake woke woken;
   break broke broken; hide hid hidden; live life; child children; mouse mice; leaf leaves; man men;
   woman women; foot feet; tooth teeth; show shown; help helpful; feed fed; build built; send sent; win won;
-  play game`;
+  play game sport`;
 const CANONICAL = new Map<string, string>();
 for (const group of SAME_WORDS.split(";")) {
   const forms = list(group);

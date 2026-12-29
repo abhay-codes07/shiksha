@@ -65,6 +65,10 @@ End every sentence with its full stop or question mark.
 No numbering, no quotes, no emojis, and no English before the | sign.`;
 }
 
+/** Checked lines laid out the way the model writes them, for sending back to it as its side of a chat. */
+export const asWritten = (lines: CheckedLine[], language: LanguageCode) =>
+  lines.map(({ native, english }) => (language === "en-IN" ? native : `${native} | ${english}`)).join("\n");
+
 /**
  * Checks what the chat model wrote. It says what each of its lines means, Mayura translates the line
  * without seeing that, and a line passes only if the two agree (see lib/checks.ts). Others are null.

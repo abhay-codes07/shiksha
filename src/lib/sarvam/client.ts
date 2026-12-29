@@ -8,12 +8,15 @@ import type { BuddyMessage } from "@/types";
 /** Every call Shiksha makes to Sarvam is in this file. The key never reaches the browser. */
 let client: SarvamAIClient | null = null;
 
+/** Sarvam limits calls per minute. Waits of about 1, 2 and 4 seconds get past a short rush without keeping a child waiting long. */
+const MAX_RETRIES = 3;
+
 function getSarvam(): SarvamAIClient {
   const apiSubscriptionKey = process.env.SARVAM_API_KEY;
   if (!apiSubscriptionKey) {
     throw new FriendlyError("Shiksha is not set up yet. Ask a grown-up to add the SARVAM_API_KEY.", 503);
   }
-  return (client ??= new SarvamAIClient({ apiSubscriptionKey }));
+  return (client ??= new SarvamAIClient({ apiSubscriptionKey, maxRetries: MAX_RETRIES }));
 }
 
 /** Text → MP3 audio (Bulbul), slightly slower than normal speech so new sounds are easy to catch. */

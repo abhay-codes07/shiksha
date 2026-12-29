@@ -230,7 +230,7 @@ src/
 
 ## Run it locally
 
-You need Node.js 22.18 or newer and a Sarvam API key from the
+You need Node.js 26 and a Sarvam API key from the
 [Sarvam dashboard](https://dashboard.sarvam.ai).
 
 ```bash
@@ -277,10 +277,11 @@ A deployed copy spends your Sarvam credits whenever anyone uses it. Before shari
 | `POST /api/listen` | multipart `audio`, optional `language` | `{ transcript, languageCode }` |
 | `POST /api/book` | multipart `photo`, `language`, `homeLanguage` | `{ lines: [{ native, roman, meaning }], words: [{ native, roman, meaning }] }` |
 | `POST /api/story` | `{ theme, language, homeLanguage }` | `{ title, lines: [{ native, roman, meaning }] }` |
-| `POST /api/buddy` | `{ messages[], language, homeLanguage }` | `{ reply, meaning }` |
+| `POST /api/buddy` | `{ messages[], language, homeLanguage }` | `{ reply, meaning, written }` |
 
 Errors always come back as `{ "error": "a short, friendly sentence" }`. A visitor or site over its
 limit gets a `429` with a `Retry-After` header. A `meaning` is empty when it could not be checked.
+`written` is Mitthu's reply with its English; send it back as his `content` in the next request's `messages`.
 
 ## What's next
 
@@ -291,6 +292,7 @@ for the research behind it. Next up: offline lesson packs.
 
 Pictures: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT). Icons:
 [Lucide](https://lucide.dev) (ISC). Type: [Anek](https://github.com/EkType/Anek) by Ek Type (OFL).
+Code: [MIT](LICENSE).
 
 <div align="center">
 Built for the Sarvam AI Year-End Hackathon · Made with ❤️ for every child who thinks in more than one language.

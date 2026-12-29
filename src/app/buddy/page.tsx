@@ -10,11 +10,9 @@ import { useRecorder } from "@/hooks/useRecorder";
 import { useSpeaker, type Speaker } from "@/hooks/useSpeaker";
 import { useProfile, useProgress, useSaved } from "@/hooks/useStore";
 import { errorText, fetchBuddyReply, transcribe } from "@/lib/api";
+import { chatHistory, type ChatLine } from "@/lib/chat";
 import { getLanguage, type LanguageCode } from "@/lib/languages";
-import type { BuddyMessage } from "@/types";
 
-/** `meaning` is Mitthu's reply explained in the child's home language. */
-type ChatLine = BuddyMessage & { meaning?: string };
 
 const NO_LINES: ChatLine[] = [];
 /** Older lines are let go, so a long friendship does not fill up the browser's storage. */
@@ -51,15 +49,17 @@ export default function BuddyPage() {
     }
   }
 
-  /** Two stars when the child answered in the language they are learning. */
-  async function send(content: string, stars: number) {
+  function send(content: string, stars: number) {
     const history: ChatLine[] = [...lines, { role: "user" as const, content }].slice(-MAX_SAVED_LINES);
     setLines(history);
+    return answer(history, stars);
+  }
+
+  /** Mitthu's reply to the last line. Two stars when the child answered in the language they are learning. */
+  async function answer(history: ChatLine[], stars: number) {
     setError(null);
-    // Only recent turns are sent, which keeps replies fast and the request small.
-    const recent = history.slice(-8).map(({ role, content }) => ({ role, content }));
-    const { reply, meaning } = await fetchBuddyReply(recent, learnLanguage, homeLanguage);
-    setLines([...history, { role: "assistant", content: reply, meaning }]);
+    const { reply, meaning, written } = await fetchBuddyReply(chatHistory(history), learnLanguage, homeLanguage);
+    setLines([...history, { role: "assistant", content: reply, meaning, written }]);
     addStars(stars);
     speaker.speak(reply, learnLanguage);
   }
@@ -117,6 +117,9 @@ export default function BuddyPage() {
           {lines.map((line, index) => <ChatBubble key={index} line={line} language={learnLanguage} speaker={speaker} />)}
           {lines.length > 0 && !thinking && !recorder.stream && (
             <Button variant="outline" className="self-center" onClick={startAgain}><RotateCcw size={20} aria-hidden /> New chat</Button>
+          )}
+          {lines.at(-1)?.role === "user" && !thinking && !recorder.stream && (
+            <Button className="self-center" onClick={() => whileThinking(() => answer(lines, praise ? 2 : 1))}>Ask Mitthu again</Button>
           )}
           {praise && !thinking && (
             <p className="flex items-center gap-2 self-end font-bold text-leaf animate-pop">

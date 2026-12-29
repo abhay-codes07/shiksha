@@ -52,11 +52,13 @@ export function useSpeaker() {
       };
       await new Promise<void>((resolve, reject) => {
         player.onended = player.onpause = () => resolve();
-        player.onerror = () => reject(new Error("Could not play the sound."));
+        player.onerror = () => reject(player.error);
         player.play().catch(reject);
       });
     } catch (cause) {
-      if (isCurrent()) setError(errorText(cause, "Could not play the sound."));
+      // Some phones only allow a sound straight after a tap, which a chat reply is not.
+      const blocked = cause instanceof DOMException && cause.name === "NotAllowedError";
+      if (isCurrent()) setError(errorText(cause, blocked ? "Tap the sound button to hear it." : "Could not play the sound."));
     } finally {
       if (isCurrent()) setSpeaking(null);
     }

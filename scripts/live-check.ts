@@ -7,7 +7,7 @@
  *
  * For every language it has Bulbul speak a few lesson words, sends that audio to Saaras, and
  * scores the transcript: a correct answer should earn three stars, and the audio of a different
- * word should not. It then asks for one story and one chat reply. It takes about a minute.
+ * word should not. It then asks for one story and a short chat. It takes about a minute.
  */
 import type { LanguageCode } from "../src/lib/languages.ts";
 import { teachWord } from "../src/lib/lessons.ts";
@@ -88,10 +88,17 @@ async function checkWriting(language: LanguageCode) {
     console.log(`\nstory ${language}: "${story.title}"\n${shown.join("\n")}`);
     if (story.lines.length < 4) failures.push(`${language} story has only ${story.lines.length} lines`);
 
-    const buddy = await post<{ reply: string; meaning: string }>("/api/buddy", {
-      messages: [{ role: "user", content: "Hello Mitthu!" }], language, homeLanguage: home,
-    });
-    console.log(`buddy ${language}: ${buddy.reply}  |  ${buddy.meaning}`);
+    // Several turns, because a chat can start well and then fall back to "How are you?" every time.
+    const messages: { role: string; content: string }[] = [];
+    let fallbacks = 0;
+    for (const english of ["Hello", "Mango", "Let us play", "Dog"]) {
+      messages.push({ role: "user", content: teachWord(english, language, home).native });
+      const buddy = await post<{ reply: string; meaning: string; written: string }>("/api/buddy", { messages, language, homeLanguage: home });
+      messages.push({ role: "assistant", content: buddy.written });
+      if (buddy.reply === teachWord("How are you?", language, home).native) fallbacks++;
+      console.log(`buddy ${language}: ${buddy.reply}  |  ${buddy.meaning}`);
+    }
+    if (fallbacks > 1) failures.push(`${language} buddy fell back ${fallbacks} times in 4`);
   } catch (error) {
     failures.push(`${language} story/buddy ${(error as Error).message}`);
     console.log(`story/buddy ${language} FAILED: ${(error as Error).message.slice(0, 200)}`);

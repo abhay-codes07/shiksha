@@ -15,9 +15,9 @@ import { ListenButton } from "./Sound";
 import { Art, Button, buttonStyles, Card, Stars } from "./ui";
 import { WordDeck } from "./WordDeck";
 
-/** Which card, and the quiz once it has started. Saved, so a child carries on where they stopped. */
+/** Which card, and the quiz once it has started (one saved by an older version has no rounds). Saved, so a child carries on where they stopped. */
 type Place = { card: number; quiz: Quiz | null };
-type Quiz = { round: number; picked: number | null; correct: number };
+type Quiz = { rounds: QuizRound[]; round: number; picked: number | null; correct: number };
 const START: Place = { card: 0, quiz: null };
 
 /** A lesson is two parts: flip through the word cards, then play the listening quiz. */
@@ -26,13 +26,12 @@ export function Lesson({ topic }: { topic: Topic }) {
   const { markDone } = useProgress();
   const language = profile.learnLanguage;
   const [place, setPlace] = useSaved(`lesson.${language}.${topic.id}`, START);
-  const [score, setScore] = useState<number | null>(null);
-  const rounds = buildQuizRounds(topic.words.length);
+  const [score, setScore] = useState<{ correct: number; total: number } | null>(null);
   const translated = topic.words.map((word) => teachWord(word.text, language, profile.homeLanguage));
 
-  function finish(correct: number) {
+  function finish(correct: number, total: number) {
     markDone(`lesson:${topic.id}`);
-    setScore(correct);
+    setScore({ correct, total });
     setPlace(START);
   }
 
@@ -49,19 +48,18 @@ export function Lesson({ topic }: { topic: Topic }) {
       </div>
       {score !== null ? (
         <Celebration title="Lesson complete!">
-          <Stars earned={Math.round((score / rounds.length) * 3)} size={72} />
-          <p className="text-lg text-ink-soft">You got {score} of {rounds.length} right.</p>
+          <Stars earned={Math.round((score.correct / score.total) * 3)} size={72} />
+          <p className="text-lg text-ink-soft">You got {score.correct} of {score.total} right.</p>
           <div className="mt-2 flex flex-wrap justify-center gap-3">
             <Button variant="outline" onClick={() => setScore(null)}>See words again</Button>
             <Link href="/learn" className={buttonStyles()}>More topics <ArrowRight size={20} aria-hidden /></Link>
           </div>
         </Celebration>
-      ) : place.quiz && rounds[place.quiz.round] ? (
+      ) : place.quiz?.rounds ? (
         <LessonQuiz
           topic={topic}
           translated={translated}
           language={language}
-          rounds={rounds}
           quiz={place.quiz}
           onQuiz={(quiz) => setPlace({ ...place, quiz })}
           onFinish={finish}
@@ -75,7 +73,7 @@ export function Lesson({ topic }: { topic: Topic }) {
           index={place.card}
           onTurn={(card) => setPlace({ card, quiz: null })}
           finishLabel="Play the quiz"
-          onFinish={() => setPlace({ card: 0, quiz: { round: 0, picked: null, correct: 0 } })}
+          onFinish={() => setPlace({ card: 0, quiz: { rounds: buildQuizRounds(topic.words.length), round: 0, picked: null, correct: 0 } })}
         />
       )}
     </div>
@@ -86,29 +84,28 @@ type LessonQuizProps = {
   topic: Topic;
   translated: TranslatedWord[];
   language: LanguageCode;
-  rounds: QuizRound[];
   quiz: Quiz;
   onQuiz: (quiz: Quiz) => void;
-  onFinish: (correct: number) => void;
+  onFinish: (correct: number, total: number) => void;
 };
 
 /** Hear a word, tap its picture. Each first-try right answer earns a star. */
-function LessonQuiz({ topic, translated, language, rounds, quiz, onQuiz, onFinish }: LessonQuizProps) {
+function LessonQuiz({ topic, translated, language, quiz, onQuiz, onFinish }: LessonQuizProps) {
   const speaker = useSpeaker();
   const { addStars } = useProgress();
-  const { round, picked, correct } = quiz;
+  const { rounds, round, picked, correct } = quiz;
   const { answer, options } = rounds[round];
   const { native, meaning } = translated[answer];
   const answered = picked !== null;
 
   function pick(option: number) {
-    onQuiz({ round, picked: option, correct: option === answer ? correct + 1 : correct });
+    onQuiz({ rounds, round, picked: option, correct: option === answer ? correct + 1 : correct });
     if (option === answer) addStars(1);
   }
 
   function next() {
-    if (round + 1 < rounds.length) onQuiz({ round: round + 1, picked: null, correct });
-    else onFinish(correct);
+    if (round + 1 < rounds.length) onQuiz({ rounds, round: round + 1, picked: null, correct });
+    else onFinish(correct, rounds.length);
   }
 
   function look(option: number): string {

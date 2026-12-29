@@ -12,6 +12,7 @@ test("two translations that say the same thing agree", () => {
     ["The children are playing", "The child played"],
     ["Mina has two mangoes.", "Meena had 2 mangoes"],
     ["What is your favourite fruit?", "Which fruit do you like?"],
+    ["What is your favourite game?", "What is your favorite sport?"],
     ["Did you learn something new today?", "Did you learn any new thing today?"],
     ["Father shares sweets in the lane.", "Father distributes sweets in the street."],
     ["Grandparents sing songs.", "Grandpa and grandma sing."],

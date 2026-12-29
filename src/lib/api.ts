@@ -2,10 +2,14 @@
 import type { BookPage, BuddyMessage, Story } from "@/types";
 import type { LanguageCode } from "./languages";
 
-const UNKNOWN = "Something went wrong.";
+const UNKNOWN = "Something went wrong. Please try again.";
+const OFFLINE = "I can't reach the internet. Check the connection and try again.";
+
+/** A failure whose message is written for a child. Any other error holds the browser's own technical words. */
+class ChildError extends Error {}
 
 /** What to tell the child about a failure. */
-export const errorText = (cause: unknown, fallback = UNKNOWN) => (cause instanceof Error ? cause.message : fallback);
+export const errorText = (cause: unknown, fallback = UNKNOWN) => (cause instanceof ChildError ? cause.message : fallback);
 
 async function call(path: string, body?: FormData | object): Promise<Response> {
   const isForm = body instanceof FormData;
@@ -13,10 +17,10 @@ async function call(path: string, body?: FormData | object): Promise<Response> {
     method: "POST",
     headers: isForm ? undefined : { "Content-Type": "application/json" },
     body: isForm ? body : JSON.stringify(body),
-  });
+  }).catch(() => { throw new ChildError(OFFLINE); });
   if (response.ok) return response;
   const data = await response.json().catch(() => null);
-  throw new Error(data?.error ?? UNKNOWN);
+  throw new ChildError(data?.error ?? UNKNOWN);
 }
 
 /** Text → spoken audio. A GET request, so repeated words come from cache. */
@@ -53,6 +57,6 @@ export async function fetchBuddyReply(
   messages: BuddyMessage[],
   language: LanguageCode,
   homeLanguage: LanguageCode,
-): Promise<{ reply: string; meaning: string }> {
+): Promise<{ reply: string; meaning: string; written: string }> {
   return (await call("/api/buddy", { messages, language, homeLanguage })).json();
 }

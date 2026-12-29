@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import type { LanguageCode } from "@/lib/languages";
 import { localStore } from "@/lib/localStore";
-import { withStreak } from "@/lib/streak";
+import { currentStreak, withStreak } from "@/lib/streak";
+import { earnWordStars, type WordStars } from "@/lib/wordStars";
 
 /** Like useState, but kept in this browser under `name`, so it is still there after a refresh. */
 export function useSaved<T>(name: string, initial: T): [T, (next: T) => void] {
@@ -35,6 +36,7 @@ const NO_PROGRESS = {
   /** Finished tasks, also per language: "hi-IN:lesson:animals", "hi-IN:speak:easy", "hi-IN:story:jungle". */
   completed: [] as string[],
   storiesRead: 0,
+  wordStars: { day: "", best: {} } as WordStars,
 };
 const progresses = localStore("progress", NO_PROGRESS);
 
@@ -44,12 +46,15 @@ export function useProgress() {
   const [progress] = useSaved("progress", NO_PROGRESS);
   const { learnLanguage } = useProfile().profile;
   return {
-    progress,
+    progress: { ...progress, streak: currentStreak(progress) },
     isLearned: (wordId: string) => progress.learnedWords.includes(`${learnLanguage}:${wordId}`),
     isDone: (task: Task) => progress.completed.includes(`${learnLanguage}:${task}`),
     addStars(count: number) {
       const current = progresses.read();
       progresses.set({ ...withStreak(current), stars: current.stars + count });
+    },
+    addWordStars(wordKey: string, stars: number) {
+      progresses.set(earnWordStars(progresses.read(), wordKey, stars));
     },
     markWordLearned(wordKey: string) {
       const current = progresses.read();

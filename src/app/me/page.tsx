@@ -11,7 +11,7 @@ const BADGES = [
   { emoji: "🏆", title: "Language champ", stars: 100 },
 ];
 
-/** Change the language being learnt, see badges, or start afresh. */
+/** Change the languages, see badges, or start afresh. */
 export default function ProfilePage() {
   const { profile, saveProfile } = useProfile();
   const { progress } = useProgress();
@@ -59,6 +59,15 @@ export default function ProfilePage() {
             value={profile.learnLanguage}
             exclude={profile.homeLanguage}
             onChange={(learnLanguage) => saveProfile({ ...profile, learnLanguage })}
+          />
+        </Card>
+
+        <Card className="flex flex-col gap-4">
+          <h2 className="text-xl font-extrabold">I speak at home</h2>
+          <LanguagePicker
+            value={profile.homeLanguage}
+            exclude={profile.learnLanguage}
+            onChange={(homeLanguage) => saveProfile({ ...profile, homeLanguage })}
           />
         </Card>
 

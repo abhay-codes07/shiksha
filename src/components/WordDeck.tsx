@@ -82,7 +82,7 @@ type PracticeCardProps = {
 function PracticeCard({ wordKey, emoji, word, language, accent, others }: PracticeCardProps) {
   const speaker = useSpeaker();
   const recorder = useRecorder();
-  const { addStars, markWordLearned } = useProgress();
+  const { addWordStars, markWordLearned } = useProgress();
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<ReturnType<typeof scoreSpeech> & { heard: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -93,7 +93,7 @@ function PracticeCard({ wordKey, emoji, word, language, accent, others }: Practi
       const { transcript: heard } = await transcribe(clip, language);
       const scored = scoreSpeech({ expected: word.native, roman: word.roman, language, others }, heard);
       setResult({ ...scored, heard });
-      addStars(scored.stars);
+      addWordStars(wordKey, scored.stars);
       if (scored.stars >= 2) markWordLearned(wordKey);
     } catch (cause) {
       setError(errorText(cause));
