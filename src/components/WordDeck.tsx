@@ -3,14 +3,12 @@
 import { ArrowLeft, ArrowRight, Link2 } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import type { Word } from "@/content/topics";
-import { useRecorder } from "@/hooks/useRecorder";
+import { useSayIt } from "@/hooks/useSayIt";
 import { useSpeaker } from "@/hooks/useSpeaker";
 import { useProgress } from "@/hooks/useStore";
-import { errorText, transcribe } from "@/lib/api";
 import { soundsAlike } from "@/lib/cognates";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { splitWords } from "@/lib/readAlong";
-import { scoreSpeech } from "@/lib/scoring";
 import type { TranslatedWord } from "@/types";
 import { MicButton } from "./MicButton";
 import { Confetti } from "./motion";
@@ -83,36 +81,17 @@ type PracticeCardProps = {
 /** One word: see it, hear it, say it, and earn stars for saying it well. */
 function PracticeCard({ wordKey, emoji, word, language, accent, others }: PracticeCardProps) {
   const speaker = useSpeaker();
-  const recorder = useRecorder();
-  const { addWordStars, markWordLearned } = useProgress();
-  const [checking, setChecking] = useState(false);
-  const [result, setResult] = useState<ReturnType<typeof scoreSpeech> & { heard: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  async function check(clip: Blob) {
-    setChecking(true);
-    try {
-      const { transcript: heard } = await transcribe(clip, language);
-      const scored = scoreSpeech({ expected: word.native, roman: word.roman, language, others }, heard);
-      setResult({ ...scored, heard });
-      addWordStars(wordKey, scored.stars);
-      if (scored.stars >= 2) markWordLearned(wordKey);
-    } catch (cause) {
-      setError(errorText(cause));
-    } finally {
-      setChecking(false);
-    }
-  }
+  const sayIt = useSayIt(language);
+  const { markWordLearned } = useProgress();
+  const result = sayIt.said;
 
   function record() {
     // Mitthu must not be talking into the child's recording.
     speaker.stop();
-    setResult(null);
-    setError(null);
-    recorder.start(check);
+    sayIt.record({ key: wordKey, word, others }, ({ stars }) => stars >= 2 && markWordLearned(wordKey));
   }
 
-  const problem = error ?? recorder.error ?? speaker.error;
+  const problem = sayIt.error ?? speaker.error;
   // Some languages build very long words; those are set smaller so they stay on one line. So are sentences.
   const parts = splitWords(word.native);
   const isLong = parts.length > 3 || parts.some((part) => part.length > 9);
@@ -147,7 +126,7 @@ function PracticeCard({ wordKey, emoji, word, language, accent, others }: Practi
           {/* Side by side on a phone, so the stars land above the bottom bar. */}
           <div className="flex w-full items-center justify-evenly md:flex-col md:gap-8">
             <ListenButton speaker={speaker} text={word.native} language={language} />
-            <MicButton stream={recorder.stream} busy={checking} onStart={record} onStop={recorder.stop} />
+            <MicButton stream={sayIt.stream} busy={sayIt.checking} onStart={record} onStop={sayIt.stop} />
           </div>
           <div className="flex min-h-30 items-center" aria-live="polite">
             {result && (

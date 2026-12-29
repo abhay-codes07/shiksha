@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Stop automatically so a forgotten microphone never records for long. */
-const MAX_RECORDING_MS = 8000;
+const MAX_SECONDS = 8;
 
 /** Records a short clip. `stream` is the live microphone while recording, so a screen can draw the child's voice. */
 export function useRecorder() {
@@ -20,7 +20,7 @@ export function useRecorder() {
   }, []);
 
   /** `onClip` gets the recording once, when it ends by `stop()` or the time limit, if the child is still here. */
-  async function start(onClip: (clip: Blob) => void) {
+  async function start(onClip: (clip: Blob) => void, maxSeconds = MAX_SECONDS) {
     const request = ++requestRef.current;
     setError(null);
     try {
@@ -42,7 +42,7 @@ export function useRecorder() {
       recorderRef.current = recorder;
       recorder.start();
       setStream(microphone);
-      timerRef.current = setTimeout(stop, MAX_RECORDING_MS);
+      timerRef.current = setTimeout(stop, maxSeconds * 1000);
     } catch {
       if (request === requestRef.current) setError("I can't hear you. Please allow the microphone and try again.");
     }

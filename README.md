@@ -50,7 +50,7 @@ away in the language they already know.
 | 🔗 | **"You already know this!"** | A new word that sounds like the child's own, such as হাতি and हाथी, says so. Worked out by rule from the sounds, with no AI. | — |
 | 🎤 | **Speak up** | Pick easy (words), medium (phrases) or hard (sentences), say it aloud and earn up to three stars for how close you were. | Saaras |
 | 🎯 | **Listening quiz** | Hear a word and tap the right picture. | Bulbul |
-| 📖 | **Story time** | A brand-new short story every time, read aloud with each word lit up as it is spoken. | Sarvam-105B · Mayura · Bulbul |
+| 📖 | **Story time** | A brand-new short story every time, read aloud with each word lit up as it is spoken. Then the child reads each line aloud for stars. | Sarvam-105B · Mayura · Bulbul · Saaras |
 | 📷 | **Snap your textbook** | Photograph up to five school book pages, put them in order, read along with each, then practise their words. Also on the story screen. | Sarvam Vision · Sarvam-105B · Mayura · Bulbul · Saaras |
 | 🦜 | **Chat with Mitthu** | A spoken conversation with a parrot who only answers in the new language. Reply in that language for a bonus star. | Saaras · Sarvam-105B · Mayura · Bulbul |
 | ⭐ | **Stars, streaks, badges** | Gentle rewards that bring a child back the next day. | — |
