@@ -2,7 +2,6 @@ import { Check, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { ViewTransition, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import { artFile } from "@/content/art";
-import { HomeText } from "./HomeText";
 
 /** Wraps a screen so moving between screens glides instead of jumping. Use it in page files. */
 export function Page({ children }: { children: ReactNode }) {
@@ -118,5 +117,5 @@ export function TilePicture({ emoji }: { emoji: string }) {
 }
 
 export function TileTitle({ color, children }: { color: string; children: string }) {
-  return <span className="mt-3 text-xl leading-tight font-extrabold sm:text-2xl" style={{ color }}><HomeText>{children}</HomeText></span>;
+  return <span className="mt-3 text-xl leading-tight font-extrabold sm:text-2xl" style={{ color }}>{children}</span>;
 }

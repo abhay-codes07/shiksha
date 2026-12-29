@@ -45,7 +45,7 @@ export function Lesson({ topic }: { topic: Topic }) {
         <ViewTransition name={`topic-${topic.id}`} share="picture" default="none">
           <span><Art emoji={topic.emoji} size={48} /></span>
         </ViewTransition>
-        <h1 className="text-2xl font-extrabold sm:text-3xl"><HomeText>{topic.title}</HomeText></h1>
+        <h1 className="text-2xl font-extrabold sm:text-3xl">{topic.title}</h1>
       </div>
       {score !== null ? (
         <Celebration title="Lesson complete!">
@@ -149,7 +149,7 @@ function LessonQuiz({ topic, translated, language, quiz, onQuiz, onFinish }: Les
               <HomeText>{picked === answer ? "Yes!" : "Not quite."}</HomeText> <span lang={htmlLang(language)}>{native}</span> = {meaning}
             </p>
             <Button variant="ink" onClick={next}>
-              <HomeText>Next</HomeText> <ArrowRight size={20} aria-hidden />
+              Next <ArrowRight size={20} aria-hidden />
             </Button>
           </div>
         )}

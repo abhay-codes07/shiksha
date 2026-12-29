@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { useProfile, useProgress } from "@/hooks/useStore";
 import { getLanguage, htmlLang } from "@/lib/languages";
-import { HomeText } from "./HomeText";
 import { CountUp } from "./motion";
 import { Onboarding } from "./Onboarding";
 import { Art } from "./ui";
@@ -107,7 +106,7 @@ function NavBar() {
             }`}
           >
             <Icon size={24} strokeWidth={index === current ? 2.6 : 2} aria-hidden />
-            <HomeText>{label}</HomeText>
+            {label}
           </Link>
         ))}
       </div>

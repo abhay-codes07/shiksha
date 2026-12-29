@@ -3,7 +3,7 @@
 import { ArrowRight, Download, Send } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { HomeText, useHomeText } from "@/components/HomeText";
+import { useHomeText } from "@/components/HomeText";
 import { Mascot } from "@/components/motion";
 import { Art, Button, buttonStyles, Card, Page } from "@/components/ui";
 import type { Word } from "@/content/topics";
@@ -114,10 +114,10 @@ function CardPreview({ word }: { word: Word }) {
         : <div className="skeleton aspect-4/5 w-full max-w-80 rounded-2xl" />}
       {problem && <p className="font-semibold text-rose" role="alert">{problem}</p>}
       <div className="flex flex-wrap justify-center gap-3">
-        {canShare && <Button size="lg" onClick={send}><Send aria-hidden /> <HomeText>Send</HomeText></Button>}
+        {canShare && <Button size="lg" onClick={send}><Send aria-hidden /> Send</Button>}
         {picture && (
           <a href={picture.address} download="shiksha.png" className={buttonStyles({ variant: canShare ? "outline" : "primary", size: "lg" })}>
-            <Download aria-hidden /> <HomeText>Save</HomeText>
+            <Download aria-hidden /> Save
           </a>
         )}
       </div>

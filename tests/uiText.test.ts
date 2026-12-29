@@ -1,15 +1,12 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { SPEAKING_LEVELS } from "../src/content/speakingLevels.ts";
-import { STORY_THEMES } from "../src/content/storyThemes.ts";
-import { TOPICS } from "../src/content/topics.ts";
 import { UI_ENGLISH, UI_TEXT, uiText } from "../src/content/uiText.ts";
 import type { LanguageCode } from "../src/lib/languages.ts";
 import { scoreSpeech } from "../src/lib/scoring.ts";
 import { scriptShare } from "../src/lib/checks.ts";
 
-test("every text of the screen is written in every home language, in its own script", () => {
+test("everything Mitthu says while teaching is written in every home language, in its own script", () => {
   assert.equal(new Set(UI_ENGLISH).size, UI_ENGLISH.length);
   for (const [language, texts] of Object.entries(UI_TEXT)) {
     assert.equal(texts.length, UI_ENGLISH.length, language);
@@ -21,14 +18,12 @@ test("every text of the screen is written in every home language, in its own scr
   }
 });
 
-test("titles and praise are found in the table", () => {
-  const shown = [
-    ...TOPICS.map(({ title }) => title),
-    ...STORY_THEMES.map(({ title }) => title),
-    ...SPEAKING_LEVELS.flatMap(({ title, note }) => [title, note]),
-    ...["कुत्ता", "बिल्ली", ""].map((heard) => scoreSpeech({ expected: "कुत्ता", language: "hi-IN" }, heard).message),
-  ];
-  for (const text of shown) assert.notEqual(uiText(text, "ta-IN"), text, text);
+test("all praise is translated, and menus are not", () => {
+  for (const heard of ["कुत्ता", "बिल्ली", ""]) {
+    const { message } = scoreSpeech({ expected: "कुत्ता", language: "hi-IN" }, heard);
+    assert.notEqual(uiText(message, "ta-IN"), message);
+  }
+  for (const menu of ["Home", "Next", "Learn words", "Animals"]) assert.equal(uiText(menu, "ta-IN"), menu);
 });
 
 test("no translation is left over from a text that is no longer on screen", () => {
@@ -41,6 +36,6 @@ test("no translation is left over from a text that is no longer on screen", () =
 });
 
 test("English homes, and texts that are not translated, stay in English", () => {
-  assert.equal(uiText("Next", "en-IN"), "Next");
+  assert.equal(uiText("Yes!", "en-IN"), "Yes!");
   assert.equal(uiText("Something new", "hi-IN"), "Something new");
 });

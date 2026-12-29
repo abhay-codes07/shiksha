@@ -59,10 +59,10 @@ export function WordDeck({ words, translated, language, accent, index: place, on
       </div>
 
       <div className="flex justify-between gap-3">
-        <Button variant="outline" onClick={() => turn(-1)} disabled={index === 0}><ArrowLeft size={20} aria-hidden /> <HomeText>Back</HomeText></Button>
+        <Button variant="outline" onClick={() => turn(-1)} disabled={index === 0}><ArrowLeft size={20} aria-hidden /> Back</Button>
         {index === words.length - 1
-          ? <Button onClick={onFinish}><HomeText>{finishLabel}</HomeText> <ArrowRight size={20} aria-hidden /></Button>
-          : <Button variant="ink" onClick={() => turn(1)}><HomeText>Next</HomeText> <ArrowRight size={20} aria-hidden /></Button>}
+          ? <Button onClick={onFinish}>{finishLabel} <ArrowRight size={20} aria-hidden /></Button>
+          : <Button variant="ink" onClick={() => turn(1)}>Next <ArrowRight size={20} aria-hidden /></Button>}
       </div>
     </div>
   );
@@ -135,7 +135,7 @@ function PracticeCard({ wordKey, emoji, word, language, accent, others }: Practi
                 <Stars earned={result.stars} />
                 <p className="text-xl font-bold"><HomeText>{result.message}</HomeText></p>
                 <Button variant="outline" className="mt-1" onClick={() => speaker.speak(word.native, language, result.clip)} aria-pressed={speaker.playingChild}>
-                  <Repeat2 size={20} aria-hidden /> <HomeText>{speaker.playingChild ? "This is you…" : "Hear you, then Mitthu"}</HomeText>
+                  <Repeat2 size={20} aria-hidden /> {speaker.playingChild ? "This is you…" : "Hear you, then Mitthu"}
                 </Button>
                 {result.heard && <p className="text-ink-soft">I heard: <span lang={htmlLang(language)}>{result.heard}</span></p>}
               </div>

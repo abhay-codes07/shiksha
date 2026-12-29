@@ -2,7 +2,6 @@
 
 import { LoaderCircle, Mic, Square } from "lucide-react";
 import { useEffect, useId, useRef } from "react";
-import { HomeText } from "./HomeText";
 
 const SIZE = 160;
 const BARS = 56;
@@ -95,7 +94,7 @@ export function MicButton({ stream, busy, busyLabel = "Listening to you…", onS
             : <Mic size={42} aria-hidden />}
         </button>
       </div>
-      <span id={labelId} className="relative max-w-36 text-center font-semibold text-ink-soft"><HomeText>{label}</HomeText></span>
+      <span id={labelId} className="relative max-w-36 text-center font-semibold text-ink-soft">{label}</span>
     </div>
   );
 }

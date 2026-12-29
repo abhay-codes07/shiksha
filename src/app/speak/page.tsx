@@ -3,7 +3,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { HomeText } from "@/components/HomeText";
 import { Celebration } from "@/components/motion";
 import { Art, Button, buttonStyles, DoneBadge, Page, tile, TilePicture, TileTitle } from "@/components/ui";
 import { WordDeck } from "@/components/WordDeck";
@@ -47,14 +46,14 @@ function SpeakingChallenge() {
   if (!challenge || !level) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="text-3xl font-extrabold sm:text-4xl"><HomeText>Speak up</HomeText></h1>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">Speak up</h1>
         <div className="grid gap-3 sm:grid-cols-3 sm:gap-5">
           {SPEAKING_LEVELS.map((level, index) => (
             <button key={level.id} type="button" onClick={() => start(level)} {...tile(level.color, index)}>
               {isDone(`speak:${level.id}`) && <DoneBadge />}
               <TilePicture emoji={level.emoji} />
               <TileTitle color={level.color}>{level.title}</TileTitle>
-              <span className="mt-1 leading-snug text-ink-soft"><HomeText>{level.note}</HomeText></span>
+              <span className="mt-1 leading-snug text-ink-soft">{level.note}</span>
             </button>
           ))}
         </div>
@@ -68,7 +67,7 @@ function SpeakingChallenge() {
       <div className="flex items-center gap-3">
         <Button variant="outline" aria-label="All levels" onClick={() => setChallenge(null)}><ArrowLeft size={20} aria-hidden /></Button>
         <Art emoji={level.emoji} size={48} />
-        <h1 className="text-2xl font-extrabold sm:text-3xl"><HomeText>{level.title}</HomeText></h1>
+        <h1 className="text-2xl font-extrabold sm:text-3xl">{level.title}</h1>
       </div>
       <WordDeck
         words={words}

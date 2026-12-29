@@ -40,7 +40,7 @@ function MitthuForgot() {
         <Mascot size={150} />
         <h1 className="text-3xl font-extrabold">Mitthu has not forgotten anything yet!</h1>
         <p className="text-lg text-ink-soft">Learn {FEWEST_WORDS} words first. Then come back and help him remember.</p>
-        <Link href="/learn" className={buttonStyles({ size: "lg" })}><HomeText>Learn words</HomeText> <ArrowRight aria-hidden /></Link>
+        <Link href="/learn" className={buttonStyles({ size: "lg" })}>Learn words <ArrowRight aria-hidden /></Link>
       </Card>
     );
   }
@@ -54,7 +54,7 @@ function MitthuForgot() {
     return (
       <Celebration title="Mitthu remembers everything!">
         <p className="text-lg text-ink-soft">You are a wonderful teacher. Come back tomorrow, he may forget again!</p>
-        <Link href="/" className={buttonStyles({ size: "lg" })}><HomeText>Home</HomeText> <ArrowRight aria-hidden /></Link>
+        <Link href="/" className={buttonStyles({ size: "lg" })}>Home <ArrowRight aria-hidden /></Link>
       </Celebration>
     );
   }
@@ -118,8 +118,8 @@ function Question({ word, others, onNext }: { word: Word; others: Word[]; onNext
       <div className="flex flex-wrap justify-center gap-3">
         {open
           ? <ListenButton speaker={speaker} text={answer.native} language={language} />
-          : <Button variant="outline" size="lg" onClick={() => setShown(true)}><Eye aria-hidden /> <HomeText>I forgot too</HomeText></Button>}
-        {open && <Button size="lg" onClick={onNext} disabled={sayIt.stream !== null || sayIt.checking}><HomeText>Next</HomeText> <ArrowRight aria-hidden /></Button>}
+          : <Button variant="outline" size="lg" onClick={() => setShown(true)}><Eye aria-hidden /> I forgot too</Button>}
+        {open && <Button size="lg" onClick={onNext} disabled={sayIt.stream !== null || sayIt.checking}>Next <ArrowRight aria-hidden /></Button>}
       </div>
     </Card>
   );

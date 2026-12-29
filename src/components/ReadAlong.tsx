@@ -90,7 +90,7 @@ export function ReadAlong({
         </p>
         <Button variant="outline" className="ml-auto" onClick={() => setShowMeaning(!showMeaning)} aria-pressed={showMeaning}>
           {showMeaning ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
-          <HomeText>{showMeaning ? "Hide meaning" : "Show meaning"}</HomeText>
+          {showMeaning ? "Hide meaning" : "Show meaning"}
         </Button>
       </div>
 
@@ -145,14 +145,14 @@ export function ReadAlong({
           <>
             <Stars earned={3} />
             <p className="text-2xl font-extrabold"><HomeText>{finishedTitle}</HomeText></p>
-            <Button onClick={onNext}><HomeText>{nextLabel}</HomeText> <ArrowRight size={20} aria-hidden /></Button>
+            <Button onClick={onNext}>{nextLabel} <ArrowRight size={20} aria-hidden /></Button>
           </>
         ) : (
           <>
             <p className="text-lg font-semibold">
               {heardAll ? "You listened to every line!" : `Lines heard: ${heard.length} of ${lines.length}`}
             </p>
-            <Button onClick={finish} disabled={!heardAll}><HomeText>{finishLabel}</HomeText></Button>
+            <Button onClick={finish} disabled={!heardAll}>{finishLabel}</Button>
           </>
         )}
       </Card>
@@ -181,7 +181,7 @@ function ReadAloud({ sayIt, lineKey, best, onStart }: ReadAloudProps) {
         {checking ? <LoaderCircle size={20} className="animate-spin" aria-hidden />
           : recording ? <Square size={18} className="fill-current" aria-hidden />
           : <Mic size={20} aria-hidden />}
-        <HomeText>{checking ? "Listening to you…" : recording ? "Tap when done" : "Read it aloud"}</HomeText>
+        {checking ? "Listening to you…" : recording ? "Tap when done" : "Read it aloud"}
       </button>
       {stars !== undefined && !recording && !checking && <Stars earned={stars} size={28} />}
       {mine && sayIt.said && <p className="basis-full font-semibold"><HomeText>{sayIt.said.message}</HomeText></p>}
