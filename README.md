@@ -53,6 +53,7 @@ away in the language they already know.
 | 📖 | **Story time** | A brand-new short story every time, read aloud with each word lit up as it is spoken. Then the child reads each line aloud for stars. | Sarvam-105B · Mayura · Bulbul · Saaras |
 | 📷 | **Snap your textbook** | Photograph up to five school book pages, put them in order, read along with each, then practise their words. Also on the story screen. | Sarvam Vision · Sarvam-105B · Mayura · Bulbul · Saaras |
 | 🦜 | **Chat with Mitthu** | A spoken conversation with a parrot who only answers in the new language. Reply in that language for a bonus star. | Saaras · Sarvam-105B · Mayura · Bulbul |
+| 🙈 | **Mitthu forgot!** | Once a day Mitthu forgets five words the child has learnt, and the child teaches them back from memory. | Saaras · Bulbul |
 | ⭐ | **Stars, streaks, badges** | Gentle rewards that bring a child back the next day. | — |
 
 **11 languages, in any direction:** Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi,
@@ -165,14 +166,14 @@ Each folder has one job, and a file rarely needs to know about anything outside 
 
 ```
 src/
-├── app/                      One page file per screen: home, learn, speak, story, book, buddy, me
+├── app/                      One page file per screen: home, learn, speak, story, book, buddy, remember, me
 │   ├── api/                  speak · listen · story · buddy · book
 │   ├── fonts.ts              One typeface for all eleven languages
 │   └── globals.css           Design tokens and animations
 ├── components/               Pieces that several screens share
 │   ├── ui.tsx                Button, Card, Stars, tiles …
 │   ├── motion.tsx            Mitthu, confetti, drifting letters
-│   ├── BookLink.tsx          The tile that opens the textbook reader
+│   ├── WideLink · BookLink   Tiles as wide as the screen
 │   ├── AppShell.tsx          Header, navigation, and onboarding for a new child
 │   └── WordDeck · ReadAlong · Lesson · MicButton · Sound · Onboarding · LanguagePicker
 ├── hooks/                    useSpeaker · useRecorder · useStore (profile and progress)

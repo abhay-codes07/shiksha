@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Flame, Languages } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BookLink } from "@/components/BookLink";
+import { WideLink } from "@/components/WideLink";
 import { CountUp, LetterField, Mascot } from "@/components/motion";
 import { Art, buttonStyles, Page, tint } from "@/components/ui";
 import { ALL_WORDS, TOPICS } from "@/content/topics";
@@ -72,7 +73,8 @@ export default function HomePage() {
           ))}
         </div>
 
-        <BookLink delay={280} />
+        <WideLink href="/remember" emoji="🙈" title="Mitthu forgot!" note="Teach him five words you know, once a day" color="#8B2FC9" delay={280} />
+        <BookLink delay={340} />
       </div>
     </Page>
   );
