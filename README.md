@@ -46,6 +46,7 @@ away in the language they already know.
 | | Activity | What happens | Sarvam product |
 |---|---|---|---|
 | 🔤 | **Learn words** | 66 everyday words in 8 topics. See the picture, hear the word, say it back. | Bulbul · Saaras |
+| 🔗 | **"You already know this!"** | A new word that sounds like the child's own, such as হাতি and हाथी, says so. Worked out by rule from the sounds, with no AI. | — |
 | 🎤 | **Speak up** | Pick easy (words), medium (phrases) or hard (sentences), say it aloud and earn up to three stars for how close you were. | Saaras |
 | 🎯 | **Listening quiz** | Hear a word and tap the right picture. | Bulbul |
 | 📖 | **Story time** | A brand-new short story every time, read aloud with each word lit up as it is spoken. | Sarvam-105B · Mayura · Bulbul |
@@ -182,6 +183,7 @@ src/
 │   ├── checks.ts             Is this AI-written line right?
 │   ├── scoring.ts            Pronunciation score, with sounds.ts and numbers.ts
 │   ├── romanize.ts           Latin-letter readings
+│   ├── cognates.ts           Does a new word sound like the child's own word for it?
 │   └── languages · lessons · quiz · readAlong · streak · text · shrinkPhoto · bookPages · localStore
 ├── content/                  The curriculum as plain data: topics, speaking levels, their translations, story themes
 └── types/                    Shapes shared by server and browser

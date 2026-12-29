@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Link2 } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import type { Word } from "@/content/topics";
 import { useRecorder } from "@/hooks/useRecorder";
 import { useSpeaker } from "@/hooks/useSpeaker";
 import { useProgress } from "@/hooks/useStore";
 import { errorText, transcribe } from "@/lib/api";
+import { soundsAlike } from "@/lib/cognates";
 import { htmlLang, type LanguageCode } from "@/lib/languages";
 import { splitWords } from "@/lib/readAlong";
 import { scoreSpeech } from "@/lib/scoring";
@@ -133,6 +134,11 @@ function PracticeCard({ wordKey, emoji, word, language, accent, others }: Practi
             </p>
             <p className="mt-1 text-xl font-medium text-ink-soft">{word.roman}</p>
             <p className="mt-1 text-2xl font-bold">{word.meaning}</p>
+            {soundsAlike(word.native, word.meaning) && (
+              <p className="mt-2 inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 font-bold text-leaf animate-pop">
+                <Link2 size={20} className="shrink-0" aria-hidden /> You already know this word!
+              </p>
+            )}
           </div>
         </div>
 
